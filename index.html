@@ -1,0 +1,999 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"></head><body><meta name=robots content="noindex"><title>Remain in Me Prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE everyday: a gray-box test build, plain on purpose
+   IDEA a real iPhone app drawn as a wireframe, with a tester's task strip on top
+   PICTURE the phone itself, full height and working
+   COLOR grays only: ground, ink, one dark gray for the main action
+   TYPE system UI for the interface, system serif for Scripture
+   LAYOUT laptop: phone centered with a short note beside it; phone: the app fills the screen */
+:root{--page:#cfcfcf;--bg:#f2f2f2;--card:#fff;--ink:#1b1b1b;--muted:#5f5f5f;--line:#d3d3d3;--fill:#e6e6e6;--pri:#2a2a2a;--onpri:#fff;--hi:#ececec;--frame:#1c1c1c;--lock1:#6a6a6a;--lock2:#2e2e2e;--shade:rgba(0,0,0,.38)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--page:#090909;--bg:#151515;--card:#212121;--ink:#ececec;--muted:#a6a6a6;--line:#383838;--fill:#2c2c2c;--pri:#e9e9e9;--onpri:#121212;--hi:#333;--frame:#000;--lock1:#3c3c3c;--lock2:#0f0f0f;--shade:rgba(0,0,0,.6)}}
+:root[data-theme=dark]{--page:#090909;--bg:#151515;--card:#212121;--ink:#ececec;--muted:#a6a6a6;--line:#383838;--fill:#2c2c2c;--pri:#e9e9e9;--onpri:#121212;--hi:#333;--frame:#000;--lock1:#3c3c3c;--lock2:#0f0f0f;--shade:rgba(0,0,0,.6)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
+button,input,textarea{font:inherit;color:inherit}
+#stage{height:100%;display:flex;align-items:center;justify-content:center;gap:40px;padding:16px}
+#side{max-width:260px;font-size:14px;color:var(--muted)}
+#side h2{font-size:18px;color:var(--ink);margin:0 0 8px}
+#phone{position:relative;width:100%;max-width:400px;height:100%;max-height:860px;background:var(--bg);border:10px solid var(--frame);border-radius:48px;overflow:hidden;display:flex;flex-direction:column}
+@media (max-width:760px){#side{display:none}}
+@media (max-width:520px){#stage{padding:0}#phone{max-width:none;max-height:none;border:0;border-radius:0}body{background:var(--card)}}
+#view{flex:1;display:flex;flex-direction:column;min-height:0;position:relative}
+.scr{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 16px 28px}
+.scr.full{padding:0;display:flex;flex-direction:column}
+.top{display:grid;grid-template-columns:minmax(44px,1fr) minmax(0,auto) minmax(44px,1fr);align-items:center;min-height:48px;padding:2px 6px;border-bottom:1px solid var(--line);background:var(--bg)}
+.tt{font-size:17px;font-weight:600;text-align:center;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px;transition:opacity .15s}
+.bk{display:flex;align-items:center;border:0;background:none;min-height:44px;padding:0 8px 0 0;color:var(--ink);font-size:16px;cursor:pointer;max-width:100%;justify-self:start}
+.bk svg{width:24px;height:24px;flex:none}
+.bk span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top>:last-child{justify-self:end}
+.big{font-size:32px;line-height:1.1;letter-spacing:-.01em;margin:12px 0 4px}
+.ib{width:44px;height:44px;display:grid;place-items:center;border:0;background:none;border-radius:22px;cursor:pointer;color:var(--ink)}
+.ib svg{width:24px;height:24px}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs{display:flex;border-top:1px solid var(--line);background:var(--card);padding-bottom:0}
+.tabs button{flex:1;border:0;background:none;padding:8px 0 10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);cursor:pointer}
+.tabs button[aria-current=page]{color:var(--ink);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.verse{font-family:"New York",ui-serif,Georgia,"Times New Roman",serif;font-size:21px;line-height:1.45;margin:6px 0 10px}
+.verse.lg{font-size:25px}
+.ref{font-weight:700;font-size:15px}
+.small{font-size:13px;color:var(--muted)}
+.muted{color:var(--muted)}
+.cardtop{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px}
+.icons{display:flex;gap:2px;margin-right:-10px}
+.icons .ib{width:40px;height:40px}
+.refline{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-bottom:14px}
+.refline .icons{margin-left:auto}
+.tag{border:1px solid var(--line);background:var(--fill);border-radius:8px;font-size:12px;font-weight:700;padding:2px 8px;cursor:pointer}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;padding:10px 16px;cursor:pointer;text-align:center;margin:8px 0}
+.btn.pri{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+.btn.pri .sub{opacity:.75;font-weight:500;font-size:14px}
+.btn.huge{min-height:58px;font-size:18px}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn.ghost{border:0;background:none;text-decoration:underline;font-weight:500;min-height:44px;margin:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.act{display:flex;align-items:center;gap:8px;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:14px;font-weight:600;padding:8px 10px;cursor:pointer;text-align:left;line-height:1.2}
+.act svg{flex:none}
+.act.on{background:var(--hi);border-color:var(--ink)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.act.v{flex-direction:column;justify-content:center;text-align:center;gap:4px;min-height:66px;font-size:13px;padding:8px 4px}
+.wkbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:2px 16px;margin:12px 0}
+.wkline{font-size:14px;font-weight:600;margin:0 0 8px}
+.wkline .lnk{border:0;background:none;font:inherit;text-decoration:underline;padding:0 4px;cursor:pointer;color:var(--ink);min-height:36px}
+.wkopts{display:flex;flex-wrap:wrap;gap:2px 16px;border-top:1px solid var(--line);margin-top:6px;padding-top:4px}
+.wkopts button{border:0;background:none;font:inherit;font-size:14px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:0;min-height:44px;cursor:pointer}
+.wklinks{border-top:1px solid var(--line);margin-top:4px}
+.wklinks button{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;font-size:15px;font-weight:600;text-align:left;padding:12px 0;min-height:48px;cursor:pointer;color:var(--ink)}
+.wklinks button .d{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.iconrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:-4px -8px 12px}
+.ibl{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--ink);min-height:54px;cursor:pointer;border-radius:10px}
+.frtop{display:flex;align-items:center;justify-content:space-between;margin:-18px -12px 10px}
+.frtop .dots{margin:0}
+.frfoot{position:sticky;bottom:-20px;background:var(--bg);padding:10px 0 20px;margin:auto 0 -20px}
+.rec{display:inline-block;font-size:11px;font-weight:700;border:1px solid var(--ink);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.wkhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.wktoggle{border:0;background:none;font:inherit;font-weight:700;font-size:16px;padding:12px 0;min-height:52px;cursor:pointer;color:var(--ink);display:flex;align-items:center;gap:8px;width:100%;text-align:left}
+.wktoggle .grow{flex:1}
+.wktoggle .chev{transition:transform .2s;color:var(--muted)}
+.wktoggle[aria-expanded=true] .chev{transform:rotate(90deg)}
+.mprog{display:block;width:100%;border:0;background:none;padding:4px 0 10px;cursor:pointer;color:var(--ink)}
+.mprog .bar{display:flex;gap:4px}
+.mprog .bar i{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.mprog .bar i.on{background:var(--ink)}
+.mprog .lbl{display:flex;justify-content:center;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--muted);margin-top:8px}
+.med{-webkit-user-select:none;user-select:none}
+.med textarea{-webkit-user-select:text;user-select:text}
+.mnav{display:flex;gap:20px;align-items:center;margin-top:16px}
+.mnav .btn{margin:0}
+.mnav .bkb{flex:0 0 auto;width:auto;border:0;background:none;padding:0 6px 0 0;min-height:58px;color:var(--ink)}
+.words{touch-action:none;-webkit-user-select:none;user-select:none}
+.words .w{padding:2px 1px;border-radius:4px;cursor:pointer}
+.words .w.sel{background:var(--pri);color:var(--onpri);box-shadow:3px 0 0 var(--pri),-3px 0 0 var(--pri)}
+.rdots{display:flex;justify-content:center;gap:10px;margin:14px 0 6px}
+.rdots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink)}
+.rdots i.on{background:var(--ink)}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+.fr>*{flex-shrink:0}
+.fr>.grow{flex-shrink:1}
+.remrow{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:8px 12px}
+.remrow:last-child{border-bottom:0}
+.remrow input[type=time]{flex:1;width:auto;border:0;background:none;font-size:20px;font-weight:600;padding:6px 0}
+.prev3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.prev3>div{border:1px solid var(--line);border-radius:12px;padding:10px 8px;font-size:12px;line-height:1.35;min-height:84px;background:var(--card)}
+.ntag{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.rowlink{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;cursor:pointer;text-align:left;margin:8px 0;font-weight:600}
+.rowlink .d{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:2px}
+.rowlink .chev{color:var(--muted);flex:none}
+.list{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:10px 0}
+.li{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 16px;cursor:pointer}
+.li:last-child{border-bottom:0}
+.li .p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-family:"New York",ui-serif,Georgia,serif;font-size:15px;color:var(--muted);margin-top:2px}
+.lrow{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:10px 12px 10px 16px}
+.lrow:last-child{border-bottom:0}
+.lrow .grow{flex:1}
+.pill{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:8px 14px;font-weight:600;font-size:14px;cursor:pointer;min-height:40px}
+.pill.on{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.needs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.needs button{min-height:56px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
+.sec{font-size:13px;font-weight:700;color:var(--muted);margin:20px 0 4px}
+.note{background:var(--bg);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:15px;white-space:pre-wrap}
+textarea,input[type=text],input[type=search],input[type=time]{width:100%;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card)}
+textarea{min-height:96px;resize:vertical}
+label.f{display:block;font-weight:600;margin:12px 0 6px}
+.center{text-align:center}
+.mark{width:72px;height:72px;border-radius:18px;background:var(--fill);border:1px solid var(--line);display:grid;place-items:center;margin:0 auto 12px;font-weight:800;font-size:28px;color:var(--muted)}
+.fr{flex:1;display:flex;flex-direction:column;padding:24px 20px 20px;overflow-y:auto}
+.fr .grow{flex:1}
+.fr h1{font-size:30px;line-height:1.15;margin:8px 0}
+.dots{display:flex;gap:6px;justify-content:center;margin:4px 0 12px}
+.dots i{width:7px;height:7px;border-radius:4px;background:var(--line)}
+.dots i.on{background:var(--ink);width:18px}
+.med{flex:1;display:flex;flex-direction:column;padding:8px 20px 20px;overflow-y:auto}
+.med .body{flex:1;display:flex;flex-direction:column;justify-content:center}
+.med h2{font-size:22px;margin:0 0 8px}
+.words{font-family:"New York",ui-serif,Georgia,serif;font-size:22px;line-height:1.7}
+.breath{width:48px;height:48px;border-radius:50%;border:2px solid var(--ink);margin:14px auto 6px;transform:scale(.6);transition:transform 3s ease-in-out}
+.breath.in{transform:scale(1)}
+@media (prefers-reduced-motion:reduce){.breath{transition:none;transform:none}}
+.memw{font-family:"New York",ui-serif,Georgia,serif;font-size:22px;line-height:1.8}
+.memw button{border:0;background:var(--fill);border-radius:6px;padding:0 4px;margin:0 1px;cursor:pointer;font:inherit;color:var(--muted)}
+.days{list-style:none;padding:0;margin:8px 0}
+.days li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.days li:last-child{border-bottom:0}
+.dd{width:26px;height:26px;border-radius:13px;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.dd.done{background:var(--pri);border-color:var(--pri);color:var(--onpri)}
+.dd.today{border-color:var(--ink);border-width:2.5px}
+.dcard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 20px;min-height:280px;flex:none;display:flex;flex-direction:column;justify-content:flex-start;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.lock{flex:1;position:relative;background:linear-gradient(var(--lock1),var(--lock2));color:#fff;display:flex;flex-direction:column;align-items:center;padding:36px 14px 20px}
+.lock .date{font-size:17px;font-weight:600;opacity:.9}
+.lock .clock{font-size:84px;font-weight:700;line-height:1;letter-spacing:-.02em;margin:2px 0 10px}
+.lw{width:100%;max-width:330px;background:rgba(255,255,255,.18);border-radius:14px;padding:8px 12px;text-align:left;border:0;color:#fff;cursor:pointer}
+.lw .t{font-family:"New York",ui-serif,Georgia,serif;font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.lw .r{font-size:12px;font-weight:700;opacity:.85;margin-top:3px}
+.notif{width:100%;background:rgba(255,255,255,.88);color:#111;border-radius:20px;padding:12px 14px;text-align:left;border:0;cursor:pointer;margin-top:auto;display:flex;gap:10px;align-items:flex-start;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.notif .ai{width:38px;height:38px;border-radius:9px;background:#555;color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
+.notif .h{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#444}
+.notif .b{font-size:15px;line-height:1.3;margin-top:2px}
+.di{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#000;color:#fff;border:0;border-radius:20px;height:36px;width:210px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:13px;font-weight:700;cursor:pointer;z-index:2;transition:all .25s}
+.di .dot{width:20px;height:20px;border-radius:6px;background:#6f8f63;flex:none}
+.di.open{width:calc(100% - 20px);height:auto;border-radius:32px;padding:16px 18px;display:block;text-align:left;cursor:default}
+.di.open .hd{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;opacity:.9}
+.di.open .t{font-family:"New York",ui-serif,Georgia,serif;font-size:15px;font-weight:400;line-height:1.35;margin:8px 0 10px}
+.la{width:100%;background:rgba(0,0,0,.42);color:#fff;border-radius:20px;padding:12px 14px;text-align:left;margin-top:auto}
+.la .hd{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;opacity:.9}
+.la .hd .ai,.di .ai{width:20px;height:20px;border-radius:6px;background:#6f8f63;flex:none}
+.la .hd .u{margin-left:auto;font-weight:500;opacity:.85}
+.la .body{display:block;width:100%;border:0;background:none;color:#fff;text-align:left;padding:0;cursor:pointer}
+.la .t{font-family:"New York",ui-serif,Georgia,serif;font-size:15px;line-height:1.35;margin:6px 0 4px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.la .r{font-size:13px;font-weight:700}
+.la .wk{font-size:13px;opacity:.85;margin-top:2px}
+.lapill{border:0;border-radius:16px;background:rgba(255,255,255,.22);color:#fff;font-weight:700;font-size:14px;padding:7px 14px;margin-top:10px;cursor:pointer}
+.la + .notif,.lahint + .notif{margin-top:8px}
+.lahint{font-size:12px;opacity:.75;margin:6px 0 0;color:#fff;text-align:center}
+.lamock{background:linear-gradient(var(--lock1),var(--lock2));border-radius:18px;padding:12px;margin:10px 0}
+.lamock .la{margin-top:0}
+.carryline{margin:-6px 0 10px}
+.hints{margin:0 0 10px;padding-left:20px;font-size:17px;line-height:1.5}
+.carryline.out{margin:12px 2px 4px}
+.carryline button,.di .x{background:none;border:0;padding:0 4px;min-height:32px;font:inherit;font-weight:600;text-decoration:underline;color:inherit;cursor:pointer}
+.lock.hasdi{padding-top:64px}
+.lockfoot{margin-top:14px;border:0;background:none;color:#fff;opacity:.85;font-size:14px;cursor:pointer;padding:10px}
+.lmenu{width:100%;background:rgba(255,255,255,.95);color:#111;border-radius:14px;overflow:hidden;margin-top:8px}
+.lmenu button{display:block;width:100%;text-align:left;padding:14px 16px;border:0;border-bottom:1px solid #ddd;background:none;font-weight:600;cursor:pointer;color:#111}
+.lmenu button:last-child{border-bottom:0}
+#ov{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end}
+#ov[hidden]{display:none}
+.shade{position:absolute;inset:0;background:var(--shade)}
+.sheetbox{position:relative;background:var(--card);border-radius:18px 18px 0 0;padding:8px 16px 16px;max-height:88%;overflow-y:auto}
+.sheetbox .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 10px}
+.sheetbox h3{font-size:20px;margin:4px 0 8px}
+#ov.dlg{justify-content:center;align-items:center;padding:24px}
+.dlgbox{position:relative;background:var(--card);border-radius:14px;max-width:290px;width:100%;text-align:center;overflow:hidden}
+.dlgbox .in{padding:18px 16px 14px}
+.dlgbox h4{margin:0 0 6px;font-size:17px}
+.dlgbox p{margin:0;font-size:13px}
+.dlgbox .bt{display:flex;border-top:1px solid var(--line)}
+.dlgbox .bt button{flex:1;border:0;background:none;padding:12px;font-weight:600;cursor:pointer;color:var(--ink)}
+.dlgbox .bt button+button{border-left:1px solid var(--line)}
+#toast{position:absolute;left:12px;right:12px;bottom:84px;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:30;background:var(--pri);color:var(--onpri);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px;font-size:15px}
+#toast[hidden]{display:none}
+#toast span{flex:1}
+#toast button{border:0;background:none;color:var(--onpri);font-weight:800;text-decoration:underline;cursor:pointer;padding:6px}
+.hbar{position:relative;z-index:6;background:var(--card);border-bottom:2px dashed var(--muted);padding:8px 12px;font-size:14px}
+.hbar .q{font-weight:700;font-size:15px;line-height:1.3;margin:2px 0 8px}
+.hbar .k{font-size:12px;font-weight:700;color:var(--muted)}
+.hbar .b{display:flex;gap:8px}
+.hbar .b button{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:700;cursor:pointer}
+.hbar .b button.pri{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+.hbar.min{display:flex;justify-content:space-between;align-items:center;padding:6px 12px}
+.hbar .lnk{border:0;background:none;font-weight:700;text-decoration:underline;cursor:pointer;padding:6px;font-size:13px}
+.hs{flex:1;overflow-y:auto;padding:28px 20px 24px}
+.hs h1{font-size:28px;line-height:1.15;margin:0 0 10px}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:12px 0 4px}
+.scale button{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:18px;font-weight:700;cursor:pointer}
+.scale button.on{background:var(--pri);color:var(--onpri)}
+.scl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.opt{display:block;width:100%;text-align:left;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:12px 14px;margin:8px 0;cursor:pointer;font-weight:600}
+.opt.on{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+.mock{border:1px solid var(--line);border-radius:22px;background:var(--fill);padding:22px 14px;margin:12px auto;max-width:220px;text-align:center}
+.mock .mw{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:6px 8px;font-size:11px;text-align:left}
+.steps{padding-left:20px;margin:8px 0}
+.steps li{margin:6px 0}
+.banner{background:var(--hi);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;font-size:15px}
+.rule{margin:8px 0;padding:0;list-style:none}
+.rule li{padding:8px 10px;border-radius:10px;margin:4px 0;color:var(--muted)}
+.rule li.on{background:var(--hi);color:var(--ink);font-weight:600}
+.dcount{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin:8px 0}
+.price{display:flex;justify-content:space-between;align-items:center}
+.sheetbox.hasfoot{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+.sheetscroll{overflow-y:auto;flex:1;min-height:0;margin:0 -16px;padding:0 16px 8px}
+.sheetfoot{border-top:1px solid var(--line);padding:8px 0 10px}
+.sheetfoot .btn{margin:4px 0}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;background:var(--fill);border-radius:10px;padding:3px;margin:12px 0 6px}
+.seg button{border:0;background:none;border-radius:8px;padding:8px 2px;font-size:12px;font-weight:600;cursor:pointer;color:var(--muted);line-height:1.2}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.pill.add{border-style:dashed}
+.li.on{background:var(--hi)}
+.li .ck{float:right;width:26px;height:26px;border-radius:13px;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;margin-left:10px}
+.li.on .ck{background:var(--pri);border-color:var(--pri);color:var(--onpri)}
+.addstrip{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--hi);border:1px solid var(--line);border-radius:12px;padding:4px 6px 4px 12px;margin:10px 0 4px;font-size:14px}
+.addstrip button{border:0;background:var(--pri);color:var(--onpri);border-radius:10px;font-weight:700;padding:0 14px;min-height:40px;cursor:pointer}
+.pager{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:8px 16px;border-top:1px solid var(--line);background:var(--bg)}
+.pager .btn{margin:0;min-height:48px}
+.pager .small{text-align:center;font-weight:600}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:10px -16px 4px;padding:0 16px 4px;scrollbar-width:none}
+.chips .pill{flex:none}
+.days li.tap{cursor:pointer}
+.days .when{font-size:12px;color:var(--muted);display:block}
+.days button.dl{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:0;background:none;padding:0;cursor:pointer;color:inherit}
+.extra{background:var(--hi);border-radius:12px;padding:12px;margin-top:10px}
+.whyl{align-self:flex-start;display:inline-flex;align-items:center;border:0;background:none;color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:0;min-height:44px;margin:0;cursor:pointer;text-align:left}
+.versetop{font-family:"New York",ui-serif,Georgia,serif;font-size:16px;line-height:1.45;color:var(--muted);border-left:3px solid var(--line);padding-left:10px;margin:4px 0 16px}
+.vopt{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:6px 8px 6px 14px}
+.vopt:last-child{border-bottom:0}
+.vopt .opt{margin:0;border:0;padding:8px 0;min-height:44px;background:none;flex:1}
+.vopt .opt.on{background:none;color:var(--ink)}
+.rnav{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 16px;border-top:1px solid var(--line);background:var(--bg)}
+.rnav .btn{margin:0;min-height:48px;font-size:15px}
+</style>
+<div id="stage">
+  <div id="phone">
+    <div id="view"></div>
+    <div id="ov" hidden></div>
+    <div id="toast" hidden role="status"><span id="tmsg"></span><button data-a="undo" id="tundo" hidden>Undo</button></div>
+  </div>
+  <div id="side">
+    <h2>Remain in Me: test build</h2>
+    <p>Gray on purpose: this checks how the app works, not how it looks.</p>
+    <p>Best on an iPhone: open this link there and use it with your thumb.</p>
+    <p>Lock screen, widget, reminders and payments are pretend screens.</p>
+  </div>
+</div>
+<script>
+{
+const D={"daily":["Lamentations 3:22-23","Psalm 46:10","Isaiah 41:10","Matthew 11:28","Proverbs 3:5-6","Psalm 118:24","John 15:5","Romans 15:13","Psalm 121:1-2","Philippians 4:6-7","Zephaniah 3:17","Psalm 16:11","Isaiah 40:31","John 14:27"],"discover":["Psalm 23:1","Jeremiah 29:11","John 3:16","Romans 8:28","Isaiah 40:31","Joshua 1:9","Proverbs 3:5-6","Philippians 4:13","Psalm 46:10","Matthew 6:33","Romans 12:2","Galatians 2:20","2 Corinthians 5:17","Psalm 119:105","Isaiah 41:10","Matthew 11:28","Psalm 139:14","1 Peter 5:7","Romans 8:38-39","John 15:5"],"needs":[["peace","Peace",["Philippians 4:6-7","John 14:27","Isaiah 26:3","Colossians 3:15","Psalm 4:8"]],["strength","Strength",["Isaiah 40:31","2 Corinthians 12:9","Psalm 73:26","Philippians 4:13","Psalm 28:7"]],["hope","Hope",["Romans 15:13","Jeremiah 29:11","Lamentations 3:22-23","Hebrews 11:1","Psalm 31:24"]],["comfort","Comfort",["Psalm 34:18","Matthew 5:4","2 Corinthians 1:3-4","Psalm 147:3","Revelation 21:4"]],["courage","Courage",["Joshua 1:9","Deuteronomy 31:6","Isaiah 41:10","2 Timothy 1:7","Psalm 27:1"]],["guidance","Guidance",["Proverbs 3:5-6","Psalm 32:8","James 1:5","Psalm 119:105","Proverbs 16:9"]],["rest","Rest",["Matthew 11:28","Exodus 33:14","Psalm 62:1","Psalm 127:2","Psalm 46:10"]],["forgiveness","Forgiveness",["1 John 1:9","Psalm 103:12","Ephesians 4:32","Romans 8:1","Psalm 51:10"]],["joy","Joy",["Psalm 16:11","Philippians 4:4","Psalm 118:24","Habakkuk 3:18","Psalm 30:5"]],["gratitude","Gratitude",["1 Thessalonians 5:18","Psalm 100:4","Psalm 136:1","Psalm 107:1","Psalm 103:2-3"]],["love","God's love",["John 3:16","Romans 5:8","Romans 8:38-39","Zephaniah 3:17","1 John 4:19"]],["trust","Trust",["Proverbs 3:5-6","Psalm 56:3","Psalm 9:10","Psalm 37:5","Psalm 62:8"]]],"feel":[["Anxious",["1 Peter 5:7","Philippians 4:6-7","Psalm 94:19","Matthew 6:34","Isaiah 41:10"]],["Afraid","courage"],["Sad","comfort"],["Tired","rest"],["Lonely","love"],["Guilty","forgiveness"],["Thankful","gratitude"],["Unsure","guidance"]],"seasons":[["anxious","Anxious times",["1 Peter 5:7","Philippians 4:6-7","Psalm 94:19","Matthew 6:34"]],["grief","Grief and loss",["Psalm 34:18","Matthew 5:4","Revelation 21:4","Psalm 147:3","2 Corinthians 1:3-4"]],["new","A new start",["2 Corinthians 5:17","Lamentations 3:22-23","Isaiah 43:19","Ecclesiastes 3:1"]],["waiting","Waiting on God",["Isaiah 40:31","Lamentations 3:25","Psalm 27:14","Psalm 62:1"]],["christmas","Christmas",["Isaiah 9:6","Luke 2:10-11","John 1:14","Matthew 1:23"]],["work","Work and calling",["Colossians 3:23","Proverbs 16:3","Matthew 6:33","Micah 6:8"]]],"texts":{"1 John 1:9":"If we confess our sins, He is faithful and just to forgive us our sins and to cleanse us from all unrighteousness.","1 John 4:19":"We love because He first loved us.","1 Peter 5:7":"Cast all your anxiety on Him, because He cares for you.","1 Thessalonians 5:18":"Give thanks in every circumstance, for this is God’s will for you in Christ Jesus.","2 Corinthians 12:9":"But He said to me, “My grace is sufficient for you, for My power is perfected in weakness.” Therefore I will boast all the more gladly in my weaknesses, so that the power of Christ may rest on me.","2 Corinthians 1:3-4":"Blessed be the God and Father of our Lord Jesus Christ, the Father of compassion and the God of all comfort, who comforts us in all our troubles, so that we can comfort those in any trouble with the comfort we ourselves have received from God.","2 Corinthians 5:17":"Therefore if anyone is in Christ, he is a new creation. The old has passed away. Behold, the new has come!","2 Timothy 1:7":"For God has not given us a spirit of fear, but of power, love, and self-control.","Colossians 3:15":"Let the peace of Christ rule in your hearts, for to this you were called as members of one body. And be thankful.","Colossians 3:23":"Whatever you do, work at it with your whole being, as for the Lord and not for men,","Deuteronomy 31:6":"Be strong and courageous; do not be afraid or terrified of them, for it is the LORD your God who goes with you; He will never leave you nor forsake you.","Ecclesiastes 3:1":"To everything there is a season, and a time for every purpose under heaven:","Ephesians 4:32":"Be kind and tenderhearted to one another, forgiving each other just as in Christ God forgave you.","Exodus 33:14":"And the LORD answered, “My Presence will go with you, and I will give you rest.”","Galatians 2:20":"I have been crucified with Christ, and I no longer live, but Christ lives in me. The life I live in the body, I live by faith in the Son of God, who loved me and gave Himself up for me.","Habakkuk 3:18":"yet I will exult in the LORD; I will rejoice in the God of my salvation!","Hebrews 11:1":"Now faith is the assurance of what we hope for and the certainty of what we do not see.","Isaiah 26:3":"You will keep in perfect peace the steadfast of mind, because he trusts in You.","Isaiah 40:31":"But those who wait upon the LORD will renew their strength; they will mount up with wings like eagles; they will run and not grow weary, they will walk and not faint.","Isaiah 41:10":"Do not fear, for I am with you; do not be afraid, for I am your God. I will strengthen you; I will surely help you; I will uphold you with My righteous right hand.","Isaiah 43:19":"Behold, I am about to do something new; even now it is coming. Do you not see it? Indeed, I will make a way in the wilderness and streams in the desert.","Isaiah 9:6":"For unto us a child is born, unto us a son is given, and the government will be upon His shoulders. And He will be called Wonderful Counselor, Mighty God, Everlasting Father, Prince of Peace.","James 1:5":"Now if any of you lacks wisdom, he should ask God, who gives generously to all without finding fault, and it will be given to him.","Jeremiah 29:11":"For I know the plans I have for you, declares the LORD, plans to prosper you and not to harm you, to give you a future and a hope.","John 14:27":"Peace I leave with you; My peace I give to you. I do not give to you as the world gives. Do not let your hearts be troubled; do not be afraid.","John 15:4":"Remain in Me, and I will remain in you. Just as no branch can bear fruit by itself unless it remains in the vine, neither can you bear fruit unless you remain in Me.","John 15:5":"I am the vine and you are the branches. The one who remains in Me, and I in him, will bear much fruit. For apart from Me you can do nothing.","John 15:9":"As the Father has loved Me, so have I loved you. Remain in My love.","John 1:14":"The Word became flesh and made His dwelling among us. We have seen His glory, the glory of the one and only Son from the Father, full of grace and truth.","John 3:16":"For God so loved the world that He gave His one and only Son, that everyone who believes in Him shall not perish but have eternal life.","Joshua 1:9":"Have I not commanded you to be strong and courageous? Do not be afraid; do not be discouraged, for the LORD your God is with you wherever you go.","Lamentations 3:22-23":"Because of the loving devotion of the LORD we are not consumed, for His mercies never fail. They are new every morning; great is Your faithfulness!","Lamentations 3:25":"The LORD is good to those who wait for Him, to the soul who seeks Him.","Luke 2:10-11":"But the angel said to them, Do not be afraid! For behold, I bring you good news of great joy that will be for all the people: Today in the city of David a Savior has been born to you. He is Christ the Lord!","Matthew 11:28":"Come to Me, all you who are weary and burdened, and I will give you rest.","Matthew 1:23":"“Behold, the virgin will be with child and will give birth to a son, and they will call Him Immanuel” (which means, “God with us”).","Matthew 5:4":"Blessed are those who mourn, for they will be comforted.","Matthew 6:33":"But seek first the kingdom of God and His righteousness, and all these things will be added unto you.","Matthew 6:34":"Therefore do not worry about tomorrow, for tomorrow will worry about itself. Today has enough trouble of its own.","Micah 6:8":"He has shown you, O man, what is good. And what does the LORD require of you but to act justly, to love mercy, and to walk humbly with your God?","Philippians 4:13":"I can do all things through Christ who gives me strength.","Philippians 4:4":"Rejoice in the Lord always. I will say it again: Rejoice!","Philippians 4:6-7":"Be anxious for nothing, but in everything, by prayer and petition, with thanksgiving, present your requests to God. And the peace of God, which surpasses all understanding, will guard your hearts and your minds in Christ Jesus.","Proverbs 16:3":"Commit your works to the LORD and your plans will be achieved.","Proverbs 16:9":"A man’s heart plans his course, but the LORD determines his steps.","Proverbs 3:5-6":"Trust in the LORD with all your heart, and lean not on your own understanding; in all your ways acknowledge Him, and He will make your paths straight.","Psalm 100:4":"Enter His gates with thanksgiving and His courts with praise; give thanks to Him and bless His name.","Psalm 103:12":"As far as the east is from the west, so far has He removed our transgressions from us.","Psalm 103:2-3":"Bless the LORD, O my soul, and do not forget all His kind deeds— He who forgives all your iniquities and heals all your diseases,","Psalm 107:1":"Give thanks to the LORD, for He is good; His loving devotion endures forever.","Psalm 118:24":"This is the day that the LORD has made; we will rejoice and be glad in it.","Psalm 119:105":"Your word is a lamp to my feet and a light to my path.","Psalm 121:1-2":"I lift up my eyes to the hills. From where does my help come? My help comes from the LORD, the Maker of heaven and earth.","Psalm 127:2":"In vain you rise early and stay up late, toiling for bread to eat—for He gives sleep to His beloved.","Psalm 136:1":"Give thanks to the LORD, for He is good. His loving devotion endures forever.","Psalm 139:14":"I praise You, for I am fearfully and wonderfully made. Marvelous are Your works, and I know this very well.","Psalm 147:3":"He heals the brokenhearted and binds up their wounds.","Psalm 16:11":"You have made known to me the path of life; You will fill me with joy in Your presence, with eternal pleasures at Your right hand.","Psalm 23:1":"The LORD is my shepherd; I shall not want.","Psalm 23:4":"Even though I walk through the valley of the shadow of death, I will fear no evil, for You are with me; Your rod and Your staff, they comfort me.","Psalm 27:1":"The LORD is my light and my salvation—whom shall I fear? The LORD is the stronghold of my life—whom shall I dread?","Psalm 27:14":"Wait patiently for the LORD; be strong and courageous. Wait patiently for the LORD!","Psalm 28:7":"The LORD is my strength and my shield; my heart trusts in Him, and I am helped. Therefore my heart rejoices, and I give thanks to Him with my song.","Psalm 30:5":"For His anger is fleeting, but His favor lasts a lifetime. Weeping may stay the night, but joy comes in the morning.","Psalm 31:24":"Be strong and courageous, all you who hope in the LORD.","Psalm 32:8":"I will instruct you and teach you the way you should go; I will give you counsel and watch over you.","Psalm 34:18":"The LORD is near to the brokenhearted; He saves the contrite in spirit.","Psalm 37:5":"Commit your way to the LORD; trust in Him, and He will do it.","Psalm 46:10":"“Be still and know that I am God; I will be exalted among the nations, I will be exalted over the earth.”","Psalm 4:8":"I will lie down and sleep in peace, for You alone, O LORD, make me dwell in safety.","Psalm 51:10":"Create in me a clean heart, O God, and renew a right spirit within me.","Psalm 56:3":"When I am afraid, I put my trust in You.","Psalm 62:1":"In God alone my soul finds rest; my salvation comes from Him.","Psalm 62:8":"Trust in Him at all times, O people; pour out your hearts before Him. God is our refuge. Selah","Psalm 73:26":"My flesh and my heart may fail, but God is the strength of my heart and my portion forever.","Psalm 94:19":"When anxiety overwhelms me, Your consolation delights my soul.","Psalm 9:10":"Those who know Your name trust in You, for You, O LORD, have not forsaken those who seek You.","Revelation 21:4":"‘He will wipe away every tear from their eyes,’ and there will be no more death or mourning or crying or pain, for the former things have passed away.","Romans 12:2":"Do not be conformed to this world, but be transformed by the renewing of your mind. Then you will be able to test and approve what is the good, pleasing, and perfect will of God.","Romans 15:13":"Now may the God of hope fill you with all joy and peace as you believe in Him, so that you may overflow with hope by the power of the Holy Spirit.","Romans 5:8":"But God proves His love for us in this: While we were still sinners, Christ died for us.","Romans 8:1":"Therefore, there is now no condemnation for those who are in Christ Jesus.","Romans 8:28":"And we know that God works all things together for the good of those who love Him, who are called according to His purpose.","Romans 8:38-39":"For I am convinced that neither death nor life, neither angels nor principalities, neither the present nor the future, nor any powers, neither height nor depth, nor anything else in all creation, will be able to separate us from the love of God that is in Christ Jesus our Lord.","Zephaniah 3:17":"The LORD your God is among you; He is mighty to save. He will rejoice over you with gladness; He will quiet you with His love; He will rejoice over you with singing."},"books":["Genesis","Exodus","Leviticus","Numbers","Deuteronomy","Joshua","Judges","Ruth","1 Samuel","2 Samuel","1 Kings","2 Kings","1 Chronicles","2 Chronicles","Ezra","Nehemiah","Esther","Job","Psalm","Proverbs","Ecclesiastes","Song of Solomon","Isaiah","Jeremiah","Lamentations","Ezekiel","Daniel","Hosea","Joel","Amos","Obadiah","Jonah","Micah","Nahum","Habakkuk","Zephaniah","Haggai","Zechariah","Malachi","Matthew","Mark","Luke","John","Acts","Romans","1 Corinthians","2 Corinthians","Galatians","Ephesians","Philippians","Colossians","1 Thessalonians","2 Thessalonians","1 Timothy","2 Timothy","Titus","Philemon","Hebrews","James","1 Peter","2 Peter","1 John","2 John","3 John","Jude","Revelation"]};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SUG='John 15:4';
+const NEEDS=D.needs.map(([id,name,refs])=>({id,name,refs}));
+const needById=id=>NEEDS.find(n=>n.id===id);
+const SEASONS=D.seasons.map(([id,name,refs])=>({id,name,refs}));
+const PROMPTS=['Your life verse','A verse that carried you through a hard time','A verse you learned as a child','A verse you want to live by this year'];
+const REFLECT=['What is God showing you in this verse today?','Where in your day do you need this verse most?','What does this verse tell you about who God is?','Is there something this verse invites you to do, or to stop doing?'];
+const DEEPER=['Who first heard these words, and what was happening? In one sentence, what did it mean to them?','What does this verse show you about God: who He is, or what He does? Thank Him for it.','What does it show you about people, and about yourself? Is there anything to confess or repent of?','How does this verse point to Jesus, or to what He has done?','Rewrite the verse in your own words, as if you were explaining it to a friend.','Is there a promise to trust or a command to obey? Write one “I will…” for the rest of the week.','Who needs this verse? Share it, or what God showed you, with one person, or pray it for them by name.'];
+const STEPS={
+steady:[['ctx','Read it in context','Read the verses around it.','3 min'],['med','Meditate on it','A guided time with the verse.','1–3 min'],['pray','Pray it','Turn the verse into your own prayer.','2 min'],['med','Meditate again','Notice what has changed since day 2.','1–3 min'],['mem','Memorize: first letters','The words fade a little at a time.','2 min'],['say','Memorize: from memory','Try it without looking.','1 min'],['look','Look back','Read your notes from the week.','2 min']],
+light:[['med','Meditate on it','A guided time with the verse.','1–3 min'],['see','Just notice it','Glance at it on your widget today.','a glance'],['see','Just notice it','Glance at it on your widget today.','a glance'],['med','Meditate again','A guided time with it again.','1–3 min'],['see','Just notice it','Glance at it on your widget today.','a glance'],['see','Just notice it','Glance at it on your widget today.','a glance'],['look','Look back','Read your notes from the week.','2 min']]};
+STEPS.deep=STEPS.steady;
+const LEVELS=[['light','Light','Meditate on days 1 and 4, and look back on day 7. On the other days, just notice it on your widget.'],['steady','Steady','An activity every day, 2 to 5 minutes: read it in context, meditate, pray it, learn it by heart.'],['deep','Deep','Everything in Steady, plus one extra idea each day if you have more time.']];
+const WHYS={
+meditate:{t:'Why meditate?',s:'God commands us in Scripture to meditate on His Word, and He connects many promises to it.',r:'Psalm 1:2',v:'But his delight is in the Law of the LORD, and on His law he meditates day and night.'},
+weekly:{t:'Why a weekly verse?',s:'Reading one verse every day for a week helps you memorize it and lets it take root in your heart and mind.',r:'Psalm 119:97',v:'Oh, how I love Your law! All day long it is my meditation.'},
+memorize:{t:'Why memorize?',s:'Paul calls the word of God “the sword of the Spirit” (Ephesians 6:17). When it is in your heart, you can pray it to strengthen yourself, declare God’s truth over your life, pray for others and encourage them in ministry.',r:'Matthew 4:4',v:'But Jesus answered, “It is written: ‘Man shall not live on bread alone, but on every word that comes from the mouth of God.’”'},
+context:{t:'Why read it in context?',s:'Reading the verses around it helps us understand what the writer meant, and it enriches our understanding of the verse.',r:'Acts 17:11',v:'Now the Bereans were more noble-minded than the Thessalonians, for they received the message with great eagerness and examined the Scriptures every day to see if these teachings were true.'},
+pray:{t:'Why pray Scripture?',s:'As we pray Scripture, it moves from our heads to our hearts and helps us connect with Jesus through His Word.',r:'Psalm 119:169',v:'May my cry come before You, O LORD; give me understanding according to Your word.'},
+reflect:{t:'Why reflect?',s:'Applying God’s Word to our lives leads to great blessing and transformation.',r:'James 1:22',v:'Be doers of the word, and not hearers only. Otherwise, you are deceiving yourselves.'},
+notes:{t:'Why write it down?',s:'Writing things down helps us remember Scripture and process it better.'},
+aloud:{t:'Why read aloud?',s:'In Hebrew culture, meditating on Scripture meant saying it aloud, hearing it and repeating it. There is power in God’s Word being spoken.'},
+reminders:{t:'Why reminders through the day?',s:'Reading Scripture throughout the day keeps it top of mind and keeps us connected to Jesus and the truth He is revealing to us through it.',r:'Psalm 55:17',v:'Morning, noon, and night, I cry out in distress, and He hears my voice.'},
+need:{t:'Why verses for your need?',s:'The Bible has promises and encouragement for every need (2 Timothy 3:16–17).',r:'Matthew 4:4',v:'But Jesus answered, “It is written: ‘Man shall not live on bread alone, but on every word that comes from the mouth of God.’”'},
+share:{t:'Why share a verse?',s:'Sharing a verse lets God’s Word encourage someone else today, as we “exhort one another daily.”',r:'Hebrews 3:13',v:'But exhort one another daily, as long as it is called today, so that none of you may be hardened by sin’s deceitfulness.'}};
+const whyLink=k=>`<button class=whyl data-a=why data-k=${k} data-l="${WHYS[k].t}">${WHYS[k].t}</button>`;
+const whyVerse=k=>{const w=WHYS[k];return w.r?`<p class=versetop>${esc(w.v)}<br><b style="font-family:-apple-system,system-ui,sans-serif;font-size:13px">${esc(w.r)}</b></p>`:''};
+const TIMES=[['07:30','Morning'],['12:30','Midday'],['20:30','Evening']];
+function remEditor(){const sel=S.setup.reminders;return `<div class=sec>Your reminders (up to 3)</div>${sel.length?`<div class=list>${sel.map((t,i)=>`<div class=remrow><input type=time class=remt data-idx=${i} value="${t}" aria-label="Reminder ${i+1} time"><button class=pill data-a=rdel data-v=${t} aria-label="Remove ${fmtTime(t)} reminder">Remove</button></div>`).join('')}</div>`:'<p class=small style="margin:4px 0">None yet.</p>'}
+${sel.length<3?`<button class=btn data-a=radd2 data-l="Add a reminder">${I.plus} Add a reminder</button>${TIMES.some(([t])=>!sel.includes(t))?`<p class=small style="margin:10px 0 0">Or tap a suggestion:</p><div class=pills>${TIMES.filter(([t])=>!sel.includes(t)).map(([t,n])=>`<button class=pill data-a=rtime data-v=${t}>+ ${n} · ${fmtTime(t)}</button>`).join('')}</div>`:''}`:'<p class=small>That’s the most: 3 a day keeps them special. Tap a time to change it.</p>'}`}
+
+const I={
+back:'<svg class=ico viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+close:'<svg class=ico viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+share:'<svg class=ico viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>',
+speak:'<svg class=ico viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
+more:'<svg class=ico viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>',
+save:'<svg class=ico viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
+saved:'<svg class=ico viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z" fill="currentColor"/></svg>',
+week:'<svg class=ico viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+mem:'<svg class=ico viewBox="0 0 24 24"><path d="M4 7h10M4 12h6M4 17h8"/><path d="M15 15l2 2 4-5"/></svg>',
+book:'<svg class=ico viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>',
+pray:'<svg class=ico viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>',
+chev:'<svg class=ico viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M9 5l7 7-7 7"/></svg>',
+today:'<svg class=ico viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+verses:'<svg class=ico viewBox="0 0 24 24"><path d="M7 3h11v16l-5.5-3.5L7 19z"/><path d="M4 6v15l5-3"/></svg>',
+gear:'<svg class=ico viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+plus:'<svg class=ico viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+prev:'<svg class=ico viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+next:'<svg class=ico viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
+play:'<svg class=ico viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>',
+stop:'<svg class=ico viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>',
+carry:'<svg class=ico viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M10 9h4M10 12h4"/></svg>',
+cards:'<svg class=ico viewBox="0 0 24 24"><rect x="5" y="6" width="14" height="15" rx="2"/><path d="M8 3h8"/></svg>',
+shuffle:'<svg class=ico viewBox="0 0 24 24"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>'};
+const CLIPS={"1 John 1:9":"1-john-1-9.mp4","1 John 4:19":"1-john-4-19.mp4","1 Peter 5:7":"1-peter-5-7.mp4","1 Thessalonians 5:18":"1-thessalonians-5-18.mp4","2 Corinthians 12:9":"2-corinthians-12-9.mp4","2 Corinthians 1:3-4":"2-corinthians-1-3-4.mp4","2 Corinthians 5:17":"2-corinthians-5-17.mp4","2 Timothy 1:7":"2-timothy-1-7.mp4","Colossians 3:15":"colossians-3-15.mp4","Colossians 3:23":"colossians-3-23.mp4","Deuteronomy 31:6":"deuteronomy-31-6.mp4","Ecclesiastes 3:1":"ecclesiastes-3-1.mp4","Ephesians 4:32":"ephesians-4-32.mp4","Exodus 33:14":"exodus-33-14.mp4","Galatians 2:20":"galatians-2-20.mp4","Habakkuk 3:18":"habakkuk-3-18.mp4","Hebrews 11:1":"hebrews-11-1.mp4","Isaiah 26:3":"isaiah-26-3.mp4","Isaiah 40:31":"isaiah-40-31.mp4","Isaiah 41:10":"isaiah-41-10.mp4","Isaiah 43:19":"isaiah-43-19.mp4","Isaiah 9:6":"isaiah-9-6.mp4","James 1:5":"james-1-5.mp4","Jeremiah 29:11":"jeremiah-29-11.mp4","John 14:27":"john-14-27.mp4","John 15:4":"john-15-4.mp4","John 15:5":"john-15-5.mp4","John 15:9":"john-15-9.mp4","John 1:14":"john-1-14.mp4","John 3:16":"john-3-16.mp4","Joshua 1:9":"joshua-1-9.mp4","Lamentations 3:22-23":"lamentations-3-22-23.mp4","Lamentations 3:25":"lamentations-3-25.mp4","Luke 2:10-11":"luke-2-10-11.mp4","Matthew 11:28":"matthew-11-28.mp4","Matthew 1:23":"matthew-1-23.mp4","Matthew 5:4":"matthew-5-4.mp4","Matthew 6:33":"matthew-6-33.mp4","Matthew 6:34":"matthew-6-34.mp4","Micah 6:8":"micah-6-8.mp4","Philippians 4:13":"philippians-4-13.mp4","Philippians 4:4":"philippians-4-4.mp4","Philippians 4:6-7":"philippians-4-6-7.mp4","Proverbs 16:3":"proverbs-16-3.mp4","Proverbs 16:9":"proverbs-16-9.mp4","Proverbs 3:5-6":"proverbs-3-5-6.mp4","Psalm 100:4":"psalm-100-4.mp4","Psalm 103:12":"psalm-103-12.mp4","Psalm 103:2-3":"psalm-103-2-3.mp4","Psalm 107:1":"psalm-107-1.mp4","Psalm 118:24":"psalm-118-24.mp4","Psalm 119:105":"psalm-119-105.mp4","Psalm 121:1-2":"psalm-121-1-2.mp4","Psalm 127:2":"psalm-127-2.mp4","Psalm 136:1":"psalm-136-1.mp4","Psalm 139:14":"psalm-139-14.mp4","Psalm 147:3":"psalm-147-3.mp4","Psalm 16:11":"psalm-16-11.mp4","Psalm 23:1":"psalm-23-1.mp4","Psalm 23:4":"psalm-23-4.mp4","Psalm 27:1":"psalm-27-1.mp4","Psalm 27:14":"psalm-27-14.mp4","Psalm 28:7":"psalm-28-7.mp4","Psalm 30:5":"psalm-30-5.mp4","Psalm 31:24":"psalm-31-24.mp4","Psalm 32:8":"psalm-32-8.mp4","Psalm 34:18":"psalm-34-18.mp4","Psalm 37:5":"psalm-37-5.mp4","Psalm 46:10":"psalm-46-10.mp4","Psalm 4:8":"psalm-4-8.mp4","Psalm 51:10":"psalm-51-10.mp4","Psalm 56:3":"psalm-56-3.mp4","Psalm 62:1":"psalm-62-1.mp4","Psalm 62:8":"psalm-62-8.mp4","Psalm 73:26":"psalm-73-26.mp4","Psalm 94:19":"psalm-94-19.mp4","Psalm 9:10":"psalm-9-10.mp4","Revelation 21:4":"revelation-21-4.mp4","Romans 12:2":"romans-12-2.mp4","Romans 15:13":"romans-15-13.mp4","Romans 5:8":"romans-5-8.mp4","Romans 8:1":"romans-8-1.mp4","Romans 8:28":"romans-8-28.mp4","Romans 8:38-39":"romans-8-38-39.mp4","Zephaniah 3:17":"zephaniah-3-17.mp4"};
+const SHEET_URL='https://script.google.com/macros/s/AKfycbzc3ZCTUc7HSsBpLG6mGp9zLTJ7tFJ0BXDBi6TzKNxyAhwig7YShIVb4U8wZsvhnL08-A/exec';
+let autoT=0;
+
+let BIBLE=null,bibleP=null;
+function loadBible(){if(BIBLE)return Promise.resolve();if(!bibleP)bibleP=fetch('bsb.json').then(r=>{if(!r.ok)throw new Error('load');return r.json()}).then(rows=>{const m=new Map();for(const x of rows)m.set(x[0]+'|'+x[1],x[2]);BIBLE=m;}).catch(()=>{bibleP=null;throw new Error('load')});return bibleP}
+
+const norm=s=>s.toLowerCase().replace(/^(first|1st)\s*/,'1').replace(/^(second|2nd)\s*/,'2').replace(/^(third|3rd)\s*/,'3').replace(/^iii\s+/,'3').replace(/^ii\s+/,'2').replace(/^i\s+/,'1').replace(/[^a-z0-9]/g,'');
+const ALIAS={ps:'Psalm',psa:'Psalm',pss:'Psalm',psalms:'Psalm',psalm:'Psalm',jn:'John',jhn:'John',mt:'Matthew',matt:'Matthew',mk:'Mark',lk:'Luke',php:'Philippians',phil:'Philippians',phm:'Philemon',jas:'James',jm:'James',gn:'Genesis',ex:'Exodus',dt:'Deuteronomy',jos:'Joshua',jdg:'Judges',sos:'Song of Solomon',song:'Song of Solomon',songofsongs:'Song of Solomon',ecc:'Ecclesiastes',eccl:'Ecclesiastes',pr:'Proverbs',prv:'Proverbs',is:'Isaiah',jer:'Jeremiah',lam:'Lamentations',ezk:'Ezekiel',dn:'Daniel',jl:'Joel',am:'Amos',jon:'Jonah',mic:'Micah',hab:'Habakkuk',zep:'Zephaniah',zec:'Zechariah',mal:'Malachi',ac:'Acts',ro:'Romans',rm:'Romans',gal:'Galatians',ga:'Galatians',eph:'Ephesians',col:'Colossians',heb:'Hebrews',rev:'Revelation',revelations:'Revelation',job:'Job',jb:'Job','1jn':'1 John','2jn':'2 John','3jn':'3 John','1co':'1 Corinthians','2co':'2 Corinthians','1th':'1 Thessalonians','2th':'2 Thessalonians','1ti':'1 Timothy','2ti':'2 Timothy','1pe':'1 Peter','2pe':'2 Peter','1pt':'1 Peter','2pt':'2 Peter','1sa':'1 Samuel','2sa':'2 Samuel','1sm':'1 Samuel','2sm':'2 Samuel','1ki':'1 Kings','2ki':'2 Kings','1kgs':'1 Kings','2kgs':'2 Kings','1ch':'1 Chronicles','2ch':'2 Chronicles'};
+function findBook(s){const n=norm(s);if(!n)return null;if(ALIAS[n])return ALIAS[n];if(n.length<3)return null;return D.books.find(b=>norm(b).startsWith(n))||null}
+function parseRef(str){
+  const m=String(str).trim().match(/^(.+?)\s*(\d+)(?:\s*[:.\s]\s*(\d+)(?:\s*[-–]\s*(\d+))?)?\s*$/);
+  if(!m)return {err:'Not a reference'};
+  const book=findBook(m[1]);if(!book)return {err:'Book not found'};
+  const c=+m[2];const vs=BIBLE&&BIBLE.get(book+'|'+c);if(!vs)return {err:'No chapter '+c+' in '+book};
+  let v1=m[3]?+m[3]:1,v2=m[4]?+m[4]:(m[3]?v1:vs.length);
+  if(!m[3])return {err:'Add verse numbers, e.g. '+book+' '+c+':1-3 (up to 5 verses)'};
+  if(v1<1||v1>vs.length)return {err:book+' '+c+' has '+vs.length+' verses'};
+  if(v2<v1)v2=v1;if(v2>vs.length)v2=vs.length;if(v2-v1>4)return {err:'Up to 5 verses at a time. Try a shorter part, or read the whole chapter'};
+  return {ref:book+' '+c+':'+v1+(v2>v1?'-'+v2:'')};
+}
+const SUP=/^((?:A |An )?(?:Psalm|psalm|song|Song|Maskil|Miktam|Shiggaion|prayer|Prayer)[^.]*\.|For the choirmaster[^.]*\.|Of (?:David|Asaph|Solomon|Moses|the sons of Korah)[^.]*\.|According to [^.]*\.|To the tune of [^.]*\.|With stringed instruments[^.]*\.|For the dedication[^.]*\.)\s*/;
+function cleanQ(t){const cnt=(s,ch)=>s.split(ch).length-1;if(cnt(t,'”')>cnt(t,'“')){const i=t.lastIndexOf('”');t=t.slice(0,i)+t.slice(i+1)}if(cnt(t,'“')>cnt(t,'”')){const i=t.indexOf('“');t=t.slice(0,i)+t.slice(i+1)}return t.trim()}
+const isPassage=r=>{const s=splitRef(r);return !!(s&&s.v2>s.v1)};
+const lead=t=>/^[a-z]/.test(t||'')?'…'+t:t;
+const TD=r=>lead(T(r));
+function verseText(r,v){const s=splitRef(r);if(!s)return null;const t=vtext(s.b+' '+s.c+':'+v);if(!t&&!BIBLE)loadBible().then(R,()=>{});return t}
+const wVerse=r=>{const s=splitRef(r);return s&&s.v2>s.v1?((S.wv&&S.wv[r])||s.v1):null};
+function widgetText(r,big){if(!isPassage(r)||(big&&T(r).length<=450))return TD(r);const t=verseText(r,wVerse(r));return t?lead(t):TD(r)}
+const clip=(t,n)=>t.length>n?t.slice(0,n-1).trimEnd()+'…':t;
+function splitRef(ref){const m=ref.match(/^(.+) (\d+):(\d+)(?:-(\d+))?$/);return m?{b:m[1],c:+m[2],v1:+m[3],v2:m[4]?+m[4]:+m[3]}:null}
+function vtext(ref){
+  if(D.texts[ref])return D.texts[ref];
+  if(S.custom[ref])return S.custom[ref];
+  const p=splitRef(ref);if(!p||!BIBLE)return null;
+  const vs=BIBLE.get(p.b+'|'+p.c);if(!vs)return null;
+  const a=vs.slice(p.v1-1,p.v2);
+  if(p.b==='Psalm'&&p.v1===1&&a.length){let t=a[0];for(let i=0;i<5;i++){const mm=t.match(SUP);if(!mm||mm[0].length>120)break;t=t.slice(mm[0].length)}a[0]=t}
+  return cleanQ(a.join(' '));
+}
+const T=ref=>vtext(ref)??'Loading the verse…';
+function spokenRef(ref){const p=splitRef(ref);if(!p)return ref;const b=p.b==='Psalm'?'Psalm '+p.c:p.b+', chapter '+p.c;return b+(p.v2>p.v1?', verses '+p.v1+' to '+p.v2:', verse '+p.v1)}
+
+const DEF=()=>({setup:{done:false,bible:'BSB',reminders:[],notif:null},my:[],lists:[],notes:[],weekly:null,weeklyLevel:null,prevWeekly:null,newWeek:false,known:[],custom:{},dayOffset:0,widgetList:null,pendingNotif:false,voice:'human',voiceName:null,pastWeeks:[],pin:null});
+const ld=k=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}};
+let S=Object.assign(DEF(),ld('rim-s')||{});
+let H=ld('rim-h');
+let nav=[{n:H?(S.setup.done?'today':'fr-welcome'):'h-start'}];
+if(H&&H.finished)nav=[{n:'h-thanks'}];
+let actDay=null,audioEl=null,M=null,flags={},toastT=0,undoFn=null,lastKey='',dbRef=null,wq=Promise.resolve(),rateFor=null;
+function persistLocal(){try{localStorage.setItem('rim-s',JSON.stringify(S));localStorage.setItem('rim-h',JSON.stringify(H))}catch(e){}}
+
+const dayNum=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5)+S.dayOffset;
+const isSaved=r=>S.my.some(m=>m.ref===r);
+const isIn=r=>{const l=typeof addList==='function'&&addList();return l?l.refs.includes(r):isSaved(r)};
+function widgetRef(delta=0){const d=dayNum()+delta;if(S.weekly)return S.weekly.ref;const pin=delta===0&&S.setup.done;if(pin&&S.pin&&S.pin.d===d)return S.pin.r;let r;const l=S.widgetList&&S.lists.find(x=>x.id===S.widgetList);if(S.widgetList==='vod')r=D.daily[d%D.daily.length];else if(l&&l.refs.length)r=l.refs[d%l.refs.length];else if(S.my.length)r=S.my[d%S.my.length].ref;else r=D.daily[d%D.daily.length];if(pin)S.pin={d,r};return r}
+function srcName(){const l=S.widgetList&&S.widgetList!=='vod'&&S.lists.find(x=>x.id===S.widgetList);return S.widgetList==='vod'?'Well-loved verses':l?'“'+l.name+'”':'My verses'}
+function srcLine(){return (S.weekly?'One verse for a week':'A new verse each day')+' · from '+srcName()}
+function ruleIdx(){if(S.weekly)return 0;if(S.widgetList==='vod')return 2;if(S.widgetList&&S.lists.some(l=>l.id===S.widgetList&&l.refs.length))return 1;if(S.my.length)return 1;return 2}
+const wkDay=()=>S.weekly?dayNum()-S.weekly.start+1:0;
+function rollover(){if(!S.weekly)return;let guard=0;while(dayNum()-S.weekly.start+1>7&&guard++<60){const old=S.weekly.ref;let next;const pool=S.widgetList==='vod'?D.daily:(S.widgetList&&S.lists.find(l=>l.id===S.widgetList)||{refs:[]}).refs.length?S.lists.find(l=>l.id===S.widgetList).refs:S.my.map(m=>m.ref);if(pool.length){const i=pool.indexOf(old);next=pool[(i+1)%pool.length]}if(!next||next===old)next=old===SUG?'John 15:9':SUG;S.prevWeekly=old;pastWeek();S.weekly={ref:next,start:S.weekly.start+7,level:S.weekly.level,done:{},setAt:Date.now()};S.newWeek=true}}
+const step=()=>{const d=Math.min(Math.max(wkDay(),1),7);return STEPS[S.weekly.level][d-1]};
+function pastWeek(){const w=S.weekly;if(!w)return;S.pastWeeks=S.pastWeeks||[];S.pastWeeks.push({ref:w.ref,start:w.start,end:Math.min(dayNum(),w.start+6)})}
+const dayDate=n=>new Date((n-S.dayOffset)*864e5+new Date().getTimezoneOffset()*6e4);
+function weekInfo(r){const ws=(S.pastWeeks||[]).filter(x=>x.ref===r);if(!ws.length)return '';const w=ws[ws.length-1];const f=n=>dayDate(n).toLocaleDateString(undefined,{day:'numeric',month:'short'});return 'Weekly verse, '+f(w.start)+' – '+f(w.end)}
+
+/* logging */
+function log(k,x){if(!H)return;H.events.push(Object.assign({t:Date.now()-H.started,k,s:cur().n},x||{}));if((dbRef||SHEET_URL)&&!autoT)autoT=setTimeout(persistRemote,15000);if(H.events.length>1800)H.events.splice(0,300)}
+const cur=()=>nav[nav.length-1];
+function navChange(){hideToast();stopAudio();speaking=null}
+function go(n,p){navChange();nav.push(Object.assign({n},p||{}));log('screen');R()}
+function rep(n,p){navChange();nav[nav.length-1]=Object.assign({n},p||{});log('screen');R()}
+function root(n,p){navChange();addTo=null;nav=[Object.assign({n},p||{})];log('screen');R()}
+function back(){navChange();if(nav.length>1)nav.pop();else nav=[{n:'today'}];log('back');R()}
+
+/* toast, sheet, dialog */
+function toast(msg,undo,label,ms){$('#tmsg').textContent=msg;undoFn=undo||null;$('#tundo').hidden=!undo;$('#tundo').textContent=label||'Undo';$('#toast').hidden=false;placeToast();clearTimeout(toastT);toastT=setTimeout(()=>{$('#toast').hidden=true;undoFn=null},ms||(undo?6000:2600))}
+function placeToast(){const t=$('#toast');if(!t||t.hidden)return;const ph=$('#phone').getBoundingClientRect();let top=ph.bottom;const bar=document.querySelector('#view .pager,#view .rnav,#view .tabs,#view .mnav,#view .frfoot');if(bar)top=bar.getBoundingClientRect().top;else document.querySelectorAll('#view button.btn.pri,#view button.btn.huge').forEach(b=>{const r=b.getBoundingClientRect();if(r.height&&r.bottom>ph.bottom-150&&r.top<top)top=r.top});t.style.bottom=Math.max(8,ph.bottom-top+8)+'px'}
+function hideToast(){clearTimeout(toastT);$('#toast').hidden=true;undoFn=null}
+function sheet(html,modal,foot){hideToast();const o=$('#ov');o.className='';o.innerHTML='<div class=shade'+(modal?'':' data-a=closeov')+'></div><div class="sheetbox'+(foot?' hasfoot':'')+'" role=dialog><div class=grab></div>'+(foot?'<div class=sheetscroll>'+html+'</div><div class=sheetfoot>'+foot+'</div>':html)+'</div>';o.hidden=false;log('sheet')}
+function dialog(title,body,btns){const o=$('#ov');o.className='dlg';o.innerHTML='<div class=shade></div><div class=dlgbox role=alertdialog><div class=in><h4>'+esc(title)+'</h4><p>'+esc(body)+'</p></div><div class=bt>'+btns.map(b=>'<button data-a="'+b[1]+'"'+(b[2]?' data-x="'+esc(b[2])+'"':'')+'>'+esc(b[0])+'</button>').join('')+'</div></div>';o.hidden=false;log('dialog',{title})}
+function closeOv(){const o=$('#ov');o.hidden=true;o.innerHTML='';checkTask()}
+
+/* shared bits */
+const vicons=(ref,more)=>`<span class=icons><button class=ib data-a=save data-r="${esc(ref)}" aria-label="${isSaved(ref)?'Saved to My verses':'Save to My verses'}" aria-pressed="${isSaved(ref)}" data-l="Save icon">${isSaved(ref)?I.saved:I.save}</button><button class=ib data-a=share data-r="${esc(ref)}" aria-label="Share" data-l="Share">${I.share}</button><button class=ib data-a=speak data-r="${esc(ref)}" aria-label="Read aloud" data-l="Read aloud">${I.speak}</button>${more?`<button class=ib data-a=more data-r="${esc(ref)}" aria-label="More" data-l="More">${I.more}</button>`:''}</span>`;
+const viconsL=ref=>`<div class=iconrow><button class=ibl data-a=save data-r="${esc(ref)}" aria-pressed="${isSaved(ref)}" data-l="Save icon">${isSaved(ref)?I.saved:I.save}<span>${isSaved(ref)?'Saved':'Save'}</span></button><button class=ibl data-a=share data-r="${esc(ref)}" data-l="Share">${I.share}<span>Share</span></button><button class=ibl data-a=speak data-r="${esc(ref)}" data-l="Read aloud">${I.speak}<span>Listen</span></button><button class=ibl data-a=more data-r="${esc(ref)}" data-l="More">${I.more}<span>More</span></button></div>`;
+function medBtn(ref,origin,pri){return `<button class="btn${pri?' pri huge':''}" data-a=med data-r="${esc(ref)}" data-o="${esc(origin)}" data-l="Meditate on this">Meditate on this <span class=${pri?'sub':'small'}>1–3 min</span></button>`}
+function weekPrimary(ref,origin){const w=S.weekly,d=Math.min(wkDay(),7),s=STEPS[w.level][d-1],done=w.done[d];
+const extra=w.level==='deep'?`<div class=extra style="margin:8px 0 0"><b>Extra for today</b><p style="margin:4px 0 6px">${esc(DEEPER[d-1])}</p><button class="btn ghost" style="min-height:36px;padding:0;width:auto" data-a=addnote data-r="${esc(w.ref)}">Write a note</button></div>`:'';
+if(done)return `<p class=wkline>✓ Day ${d} done: ${esc(s[1])}</p>${medBtn(ref,origin,1)}${extra}`;
+if(s[0]==='see')return `<p class=wkline>Day ${d}: just notice it on your widget today.<button class=lnk data-a=wstep data-d=${d}>Mark as seen</button></p>${medBtn(ref,origin,1)}${extra}`;
+if(s[0]==='med')return `<p class=wkline>Day ${d} of 7 · today's activity</p><button class="btn pri huge" data-a=wstep data-d=${d} data-l="Do today's activity">${esc(s[1])} <span class=sub>${esc(s[3])}</span></button>${extra}`;
+return `<p class=wkline>Day ${d} of 7 · today's activity</p><button class="btn pri huge" data-a=wstep data-d=${d} data-l="Do today's activity">${esc(s[1])} <span class=sub>${esc(s[3])}</span></button><div style="margin-top:8px">${medBtn(ref,origin,0)}</div>${extra}`}
+const vcard=(ref,o={})=>`<div class=card>
+${o.label?`<p class=small style="margin:0 0 2px">${esc(o.label)}</p>`:''}
+${o.hide?`<p class=memw>${hiddenWords(ref,o.rev||[])}</p>`:`<p class="verse${o.lg&&T(ref).length<170?' lg':''}">${esc(TD(ref))}</p>`}
+<div class=refline><span class=ref>${esc(ref)}</span><button class=tag data-a=bsb data-l="BSB info">BSB</button></div>
+${viconsL(ref)}
+${o.meta?`<p class=small style="margin:-6px 0 12px">${esc(o.meta)}</p>`:''}
+${o.origin==='today'?'':carryLine(ref)}
+${isWk(ref)?weekPrimary(ref,o.origin||'verse'):medBtn(ref,o.origin||'verse',1)}
+<div class=grid3 style="margin-top:8px">
+<button class="act v" data-a=go data-s=memorise data-r="${esc(ref)}" data-l="Memorize">${I.mem}Memorize</button>
+<button class="act v" data-a=go data-s=reader data-r="${esc(ref)}" data-l="Read in context">${I.book}Read in context</button>
+<button class="act v" data-a=go data-s=pray data-r="${esc(ref)}" data-l="Pray it">${I.pray}Pray it</button>
+</div><button class=whyl data-a=godeeper data-r="${esc(ref)}" data-l="Go deeper" style="margin-top:4px">Go deeper</button></div>`;
+const isWk=r=>!!(S.weekly&&S.weekly.ref===r);
+function weekBox(open){const w=S.weekly,d=Math.min(wkDay(),7),st=STEPS[w.level];
+return `<div class=wkbox><button class=wktoggle data-a=wkopen aria-expanded="${!!open}" data-l="Your week"><span class=grow>Your week<span class=small style="display:block;font-weight:400">Day ${d} of 7 · ${esc(LEVELS.find(l=>l[0]===w.level)[1])}</span></span><span class=chev>${I.chev}</span></button>
+${open?`<p class=small style="margin:0">Tap any day to do it now.</p><ul class=days>${st.map((x,i)=>{const n=i+1;return `<li><button class=dl data-a=wstep data-d=${n} data-l="Day ${n}"><span class="dd${w.done[n]?' done':''}${n===d?' today':''}">${w.done[n]?'✓':n}</span><span><b>Day ${n}</b> · ${esc(x[1])} <span class=small>${esc(x[3])}</span>${n===d?'<span class=when>Today</span>':''}</span></button></li>`}).join('')}</ul>
+<p class=small>Missed a day? Nothing is lost. After day 7 a new verse arrives on its own, or you can stay with this one another week.</p>
+${d>=6?'<button class=btn data-a=stay>Stay another week</button>':''}<div class=wkopts><button data-a=wlevel>Change level</button><button data-a=pickw>Choose a different verse</button><button data-a=wend>End this week</button></div>${whyLink('weekly')}`:''}</div>`}
+function hiddenWords(ref,rev){return T(ref).split(/\s+/).map((w,i)=>{if(rev.includes(i))return esc(w);const f=w.match(/[A-Za-zÀ-ɏ]/);return `<button data-a=vreveal data-i=${i} aria-label="Reveal word">${esc(f?w.slice(0,w.indexOf(f[0])+1)+' …':w)}</button>`}).join(' ')}
+const vrow=(ref,a='verse',extra='')=>`<button class=li data-a=go data-s=${a} data-r="${esc(ref)}" ${extra}><span class=ref>${esc(ref)}</span><span class=p>${esc(TD(ref))}</span></button>`;
+const notesFor=r=>S.notes.filter(n=>n.ref===r).sort((a,b)=>b.at-a.at);
+const fdate=t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'});
+const fmtTime=s=>{const [h,m]=s.split(':').map(Number);const ap=h<12?'AM':'PM';return ((h+11)%12+1)+':'+String(m).padStart(2,'0')+' '+ap};
+const isAndroid=()=>/Android/i.test(navigator.userAgent);
+function carryOn(){const c=S.carry;if(!c)return null;if(c.d!==dayNum()||Date.now()>=c.until){S.carry=null;return null}return c}
+function carryEnd(){const m=new Date();m.setHours(24,0,0,0);return Math.min(Date.now()+8*36e5,m.getTime())}
+const fmtClock=t=>{const d=new Date(t);return d.getHours()===0&&d.getMinutes()===0?'midnight':d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};
+const SHORTB={Psalm:'Ps',Philippians:'Phil',Proverbs:'Prov',Isaiah:'Isa',Matthew:'Matt',Romans:'Rom',Jeremiah:'Jer',Lamentations:'Lam',Corinthians:'Cor',Thessalonians:'Thess',Ephesians:'Eph',Colossians:'Col',Galatians:'Gal',Hebrews:'Heb',Deuteronomy:'Deut',Ecclesiastes:'Eccl',Zephaniah:'Zeph',Habakkuk:'Hab',Revelation:'Rev',Timothy:'Tim',Joshua:'Josh',Exodus:'Exod',Genesis:'Gen'};
+const shortRef=r=>r.replace(/[A-Z][a-z]+/g,w=>SHORTB[w]||w);
+const carrying=r=>{const c=carryOn();return !!(c&&c.r===r)};
+function carryWk(r){if(!S.weekly||S.weekly.ref!==r)return '';const d=Math.min(Math.max(wkDay(),1),7);return `Your weekly verse · Day ${d} of 7`+(S.weekly.done[d]?' · ✓ done':'')}
+function carryAct(r){if(!S.weekly||S.weekly.ref!==r)return null;const d=Math.min(Math.max(wkDay(),1),7),s=STEPS[S.weekly.level][d-1];return S.weekly.done[d]||s[0]==='see'?null:s[1]}
+function laHTML(r,until,demo){const w=carryWk(r);return `<div class=la><div class=hd><span class=ai></span>Remain in Me<span class=u>until ${esc(fmtClock(until))}</span></div><${demo?'div':'button data-a=laopen data-l="Live Activity"'} class=body><div class=t>${esc(clip(widgetText(r),180))}</div><div class=r>${esc(r)}</div>${w?`<div class=wk>${esc(w)}</div>`:''}</${demo?'div':'button'}>${(()=>{const a=carryAct(r),l=a||'Meditate';return demo?`<span class=lapill style="display:inline-block">${esc(l)}</span>`:a?`<button class=lapill data-a=lawk data-l="Live Activity today's activity">${esc(l)}</button>`:'<button class=lapill data-a=lamed data-l="Live Activity Meditate">Meditate</button>'})()}</div>`}
+const carryLine=r=>carrying(r)?`<p class="small carryline">On your lock screen · <button data-a=carrysee data-l="See it on lock screen">See it</button>·<button data-a=carrystop data-r="${esc(r)}" data-l="Remove from lock screen">Remove</button></p>`:'';
+const carryMenu=r=>isAndroid()?'':carrying(r)?`<button class=btn data-a=carrystop data-r="${esc(r)}" data-l="Remove from lock screen">Remove from my lock screen</button>`:`<button class=btn data-a=carry data-r="${esc(r)}" data-l="Carry it with me today" style="flex-direction:column;gap:0">${carryOn()?'Carry this one instead':'Carry it with me today'}<span class=small style="font-weight:400">On your lock screen until ${esc(fmtClock(carryEnd()))}</span></button>`;
+const tabsOf={today:'today',verses:'verses',settings:'settings'};
+
+/* screens */
+const SCR={};
+SCR['h-start']=()=>({full:1,body:`<div class=hs>
+<div class=mark>R</div>
+<h1 class=center>Help test a new Bible verse app</h1>
+<p>This is <b>Remain in Me</b>, an app that keeps your favorite verses with you through the day and helps you meditate on them. It's plain gray on purpose: we're testing how it works, not how it looks.</p>
+<div class=card><b>What this test records</b><p class=small style="margin:6px 0 0">Which screens you visit, what you tap, how long tasks take, and your answers to a few questions. <b>Not recorded:</b> your name (unless you add it below), anything you type into the app itself (verses, notes), your location, or anything else on your phone.</p></div>
+<label class=f for=tname>Your first name (optional)</label>
+<input type=text id=tname autocomplete=off placeholder="First name">
+<button class="btn pri huge" data-a=hbegin data-m=tasks style="margin-top:18px">Start the test <span class=sub>about 10 minutes</span></button>
+<button class=btn data-a=hbegin data-m=explore>Just explore</button>
+<p class=small>There are no wrong answers. If something is confusing, that's the app's fault, not yours, and it's exactly what we need to know.</p></div>`});
+SCR['h-intro']=()=>({full:1,body:`<div class=hs><h1>How it works</h1>
+<ol class=steps><li>You'll get <b>${TASKS.filter(t=>t.text).length} short tasks</b>, one at a time, in a strip at the top of the screen.</li><li>Use the app the way you would if it were real.</li><li>When you've finished a task, tap <b>Done</b>. If you can't find the way, tap <b>I'm stuck</b>. That helps just as much.</li><li>After some tasks there's a quick question.</li></ol>
+<p class=small>The lock screen, reminders and payments are pretend: nothing reaches your real phone or your money.</p>
+<button class="btn pri huge" data-a=hnext>Begin</button></div>`});
+SCR['h-q']=()=>{const it=TASKS[H.ti];const q=it.q;const a=H.answers[it.id];let inner='';
+if(q.type==='text')inner=`<textarea id=qtext placeholder="Type your answer">${esc(a??'')}</textarea>`;
+if(q.type==='choice')inner=q.options.map((o,i)=>`<button class="opt${a===i?' on':''}" data-a=hpick data-i=${i}>${esc(o)}</button>`).join('');
+if(q.type==='scale')inner=`<div class=scale>${[1,2,3,4,5].map(i=>`<button class="${a===i?'on':''}" data-a=hpick data-i=${i}>${i}</button>`).join('')}</div><div class=scl><span>${esc(q.low)}</span><span>${esc(q.high)}</span></div>`;
+return {full:1,body:`<div class=hs><p class=small>Quick question</p><h1>${esc(q.text)}</h1>${inner}<button class="btn pri" data-a=hans style="margin-top:16px">Next</button></div>`}};
+SCR['h-end']=()=>{const a=H.answers;const ch=(k,opts)=>`<div class=pills>${opts.map(o=>`<button class="pill${a[k]===o?' on':''}" data-a=hend data-k=${k} data-v="${o}">${o}</button>`).join('')}</div>`;
+return {full:1,body:`<div class=hs><h1>Last few questions</h1>
+<label class=f for=e1>What was confusing?</label><textarea id=e1>${esc(a.confusing||'')}</textarea>
+<label class=f for=e2>What did you like?</label><textarea id=e2>${esc(a.liked||'')}</textarea>
+<label class=f>Would you use this every day?</label>${ch('daily',['Yes','Maybe','No'])}
+<label class=f>Would you recommend it to a friend at church?</label>${ch('recommend',['Yes','Maybe','No'])}
+<label class=f for=e3>Anything missing?</label><textarea id=e3>${esc(a.missing||'')}</textarea>
+<button class="btn pri huge" data-a=hfinish style="margin-top:16px">Finish</button></div>`}};
+SCR['h-thanks']=()=>{const ok=H&&H.saved;return {full:1,body:`<div class=hs><div class=mark>✓</div><h1 class=center>Thank you!</h1>
+<p class=center>${ok?'Your results have been saved. You can close this page.':'Your results are ready. Tap below to copy them, then send them on WhatsApp or email to the person who asked you to test.'}</p>
+<button class="btn ${ok?'':'pri'}" data-a=hcopy>Copy my results</button>
+<p class=small id=hcopied></p>
+<button class=btn data-a=hexplore>Keep exploring the app</button></div>`}};
+
+SCR['fr-welcome']=()=>({full:1,body:`<div class=fr><div class=grow></div>
+<div class=mark>R</div><h1 class=center>Remain in Me</h1>
+<p class=center style="font-size:19px;margin:0 0 18px">Your verses, all day.</p>
+<p class="verse center" style="font-size:18px">“${esc(D.texts['John 15:4'].split('. ')[0])}.”</p><p class="small center">John 15:4</p>
+<div class=grow></div>
+<p class="small center">Bible: Berean Standard Bible (BSB) · <button class="btn ghost" style="display:inline;width:auto;padding:0" data-a=go data-s=fr-bible data-l="Change Bible">Change</button></p>
+<button class="btn pri huge" data-a=go data-s=fr-yours data-l="Start">Start</button></div>`});
+SCR['fr-bible']=()=>({t:'Choose your Bible',body:bibleChooser()});
+function bibleChooser(){return `<p class=small>You can change this any time in Settings.</p>${[['BSB','Modern and clear: Berean Standard Bible'],['KJV','Traditional: King James Version'],['WEB','Modern: World English Bible']].map(([k,d])=>`<button class="opt${S.setup.bible===k?' on':''}" data-a=bible data-v=${k}>${esc(d)}${k==='BSB'?' (recommended)':''}</button>`).join('')}<button class="btn ghost" data-a=bsb>About the BSB</button><p class=small>In this test version every verse shows in the BSB.</p>`}
+SCR['fr-verse']=()=>{const r=widgetRef(0);const mine=S.my.length>0;return {full:1,body:`<div class=fr>${frTop(1)}
+<p class=small>${mine?'Here’s today’s verse, from the ones you chose':'Here’s today’s verse'}</p>
+<p class="verse${T(r).length<170?' lg':''}">${esc(TD(r))}</p><p class=ref>${esc(r)}</p>
+<div class=banner>${mine?'Your widget will show one of your verses on your lock screen, a different one each day.':'Your widget will show a verse on your lock screen, a different one each day. Add your own verses any time.'}</div>
+<div class=grow></div>
+<button class="btn pri huge" data-a=go data-s=fr-reminders data-l="Continue">Continue</button></div>`}};
+const FRORDER=['fr-welcome','fr-yours','fr-verse','fr-reminders','fr-widget'];
+const frTop=k=>`<div class=frtop><button class=ib data-a=frback aria-label="Back" data-l="Setup back">${I.back}</button><div class=dots>${[0,1,2,3].map(i=>`<i class="${i===k?'on':''}"></i>`).join('')}</div><span style="width:44px"></span></div>`;
+const ADDWAYS=[['discover','Discover','Swipe through well-loved verses: Keep or Skip'],['needs','By need','Peace, strength, hope and more'],['seasons','By season','Grief, a new start, Christmas and more'],['type','Type or paste','Type references, or paste your own translation'],['prompts','Verses you already love','Your life verse, one that carried you through']];
+const addRows=c=>ADDWAYS.map(([s,n,d],i)=>`<button class=rowlink data-a=go data-s=${s} data-c="${c}" data-l="${n}"${i===0?' style="border-color:var(--ink)"':''}><span>${n}${i===0?'<span class=rec>Recommended</span>':''}<span class=d>${d}</span></span><span class=chev>${I.chev}</span></button>`).join('');
+SCR['fr-yours']=()=>({full:1,body:`<div class=fr>${frTop(0)}
+<h1>Make it yours</h1><p>Add verses that mean something to you. Your widget and reminders will show them. Discover is the easiest place to start.</p>
+${addRows('fr')}
+<div class=frfoot><p class=small style="margin:0 0 6px">${S.my.length?`${S.my.length} verse${S.my.length>1?'s':''} added.`:'You can add verses later too.'}</p>
+<button class="btn ${S.my.length?'pri huge':''}" data-a=go data-s=fr-verse data-l="${S.my.length?'Continue':'Skip for now'}">${S.my.length?'Continue':'Skip for now'}</button></div></div>`});
+SCR['fr-reminders']=p=>{const sel=S.setup.reminders;return {full:1,body:`<div class=fr>${frTop(2)}
+<h1>When would you like a verse?</h1><p>Choose up to 3 times a day. You can change this any time.</p>${whyLink('reminders')}
+${remEditor()}
+<div class=grow></div>
+${sel.length?'':'<p class="hint center" style="margin:0 0 8px">Tap a time above to add it.</p>'}<button class="btn pri huge" data-a=remindme ${sel.length?'':'disabled'} data-l="Remind me">Remind me</button>
+<button class="btn ghost" data-a=go data-s=fr-widget data-l="Not now">Not now</button></div>`}};
+SCR['fr-widget']=p=>{const os=p.os||(/Android/i.test(navigator.userAgent)?'android':'iphone');const and=os==='android';const home=p.w==='home'||and&&p.w!=='lock';const r=widgetRef(0);return {full:p.c!=='app',t:'Add the widget',tabs:p.c==='app',body:`<div class=${p.c==='app'?'':'fr'}>${p.c==='app'?'':frTop(3)}
+<h1 style="font-size:26px">Put your verse on your ${home?'home':'lock'} screen</h1>
+<div class=pills style="margin-bottom:0"><button class="pill${and?'':' on'}" data-a=wos data-v=iphone aria-pressed="${!and}">iPhone</button><button class="pill${and?' on':''}" data-a=wos data-v=android aria-pressed="${and}">Android</button></div>
+<div class=pills><button class="pill${home?'':' on'}" data-a=wtab data-v=lock>Lock screen</button><button class="pill${home?' on':''}" data-a=wtab data-v=home>Home screen</button></div>
+<div class=mock${home?' style="max-width:300px"':''}><div class=small style="margin-bottom:8px">${home?'Home screen · large widget':'9:41'}</div><div class=mw><b>${esc(r)}</b><br>${esc(home?clip(widgetText(r,true),450):clip(widgetText(r),70))}</div></div>
+${and&&!home?'<p class=banner>Most Android phones don’t have lock screen widgets. Add the home screen widget, and your reminders will show the verse on your lock screen.</p>':`<ol class=steps>${and?'<li>Touch and hold an empty spot on your home screen.</li><li>Tap <b>Widgets</b>.</li><li>Find <b>Remain in Me</b>, touch and hold it, then drag it onto your screen.</li>':home?'<li>Touch and hold an empty spot on your home screen.</li><li>Tap <b>Edit</b>, then <b>Add Widget</b>.</li><li>Search for <b>Remain in Me</b> and pick a size.</li>':'<li>Touch and hold your lock screen.</li><li>Tap <b>Customize</b>, then <b>Lock Screen</b>.</li><li>Tap the space under the time and choose <b>Remain in Me</b>.</li>'}</ol>`}
+<p class=small>In the app, a short video plays here for each step.</p>
+<div class=grow></div>
+${p.c==='app'?'<button class="btn pri" data-a=back>Done</button>':'<button class="btn pri huge" data-a=frdone data-l="Done">Done</button><button class="btn ghost" data-a=frdone data-l="Later">Later</button>'}</div>`}};
+
+SCR.today=p=>{rollover();actDay=null;const r=widgetRef(0);const h=new Date().getHours();const g=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+const wk=!!S.weekly;let label=wk?`Your weekly verse · Day ${Math.min(wkDay(),7)} of 7 · on your widget`:(S.widgetList||S.my.length?'From your verses':"Today's verse")+' · on your widget';
+let b=`<h1 class=big>${g}</h1>`;
+if(S.newWeek&&wk)b+=`<div class=banner>A new weekly verse has started: <b>${esc(S.weekly.ref)}</b>.<br><button class="btn ghost" style="padding:0;min-height:36px" data-a=keepprev>Keep last week's verse instead</button> <button class="btn ghost" style="padding:0;min-height:36px" data-a=dismissnew>OK</button></div>`;
+b+=vcard(r,{label,origin:'today',lg:1});
+if(wk)b+=weekBox(p&&p.wo);
+b+=isAndroid()?'':carrying(r)?carryLine(r).replace('carryline','carryline out'):`<button class=rowlink data-a=carry data-r="${esc(r)}" data-l="Keep it on your lock screen today (Today row)"><span>Keep it on your lock screen today<span class=d>Until ${esc(fmtClock(carryEnd()))}, glance at it all day</span></span><span class=chev>${I.chev}</span></button>`;
+b+=notesRow(r);
+if(!wk)b+=`<button class=rowlink data-a=wk data-r="${esc(r)}" data-l="Stay with this verse for a week"><span>Stay with this ${isPassage(r)?'passage':'verse'} for a week<span class=d>${isPassage(r)?'Passages work well as a weekly verse':'A short activity each day for 7 days'}</span></span><span class=chev>${I.chev}</span></button>`;
+if(!S.setup.reminders.length||S.setup.notif==='denied')b+=`<button class=rowlink data-a=go data-s=set-reminders data-l="Reminder nudge"><span>Get a gentle reminder<span class=d>${S.setup.notif==='denied'?'Notifications are off':'A verse at the times you choose'}</span></span><span class=chev>${I.chev}</span></button>`;
+b+=`<button class=rowlink data-a=go data-s=needs data-l="What do you need today?"><span>What do you need today?<span class=d>Peace, strength, hope, rest…</span></span><span class=chev>${I.chev}</span></button>`;
+return {tabs:1,full:0,t:'Today',hideTop:1,body:b}};
+function pastRefs(){const out=[];(S.pastWeeks||[]).slice().reverse().forEach(w=>{if(!out.includes(w.ref))out.push(w.ref)});return out}
+function seqRefs(q){if(!q)return [];const [k,v]=q.split(':');const mine=S.my.slice().reverse().map(m=>m.ref);
+if(k==='my'){if(!v||v==='all')return mine;if(v==='known')return mine.filter(r=>S.known.includes(r)).concat(S.known.filter(r=>!mine.includes(r)));if(v==='past')return pastRefs();const l=S.lists.find(x=>x.id===v);return l?l.refs.slice():[]}
+if(k==='need'){const n=needById(v);return n?n.refs:[]}
+if(k==='feel'){const f=D.feel.find(x=>x[0]===v);if(!f)return [];return Array.isArray(f[1])?f[1]:needById(f[1]).refs}
+return []}
+function seqName(q){const [k,v]=(q||'').split(':');if(k==='need'){const n=needById(v);return n?n.name:''}if(k==='feel')return v;if(!v||v==='all')return 'My verses';if(v==='known')return 'Known by heart';if(v==='past')return 'Past weekly verses';const l=S.lists.find(x=>x.id===v);return l?l.name:'My verses'}
+function verseMeta(r){const a=[];const w=weekInfo(r);if(w)a.push(w);if(S.known.includes(r))a.push('Known by heart');const n=notesFor(r).length;if(n)a.push(n+' note'+(n>1?'s':''));return a.join(' · ')}
+SCR.verse=p=>{const refs=p.order||seqRefs(p.seq);const i=refs.indexOf(p.r);const many=refs.length>1&&i>=0;
+let b=vcard(p.r,{origin:p.o||'verse',lg:1,meta:verseMeta(p.r),label:isWk(p.r)?'Your weekly verse · Day '+Math.min(wkDay(),7)+' of 7':''});
+if(isWk(p.r))b+=weekBox(p.wo);
+else if(isPassage(p.r))b+=`<button class=rowlink data-a=wk data-r="${esc(p.r)}" data-l="Stay with this passage for a week"><span>Stay with this passage for a week<span class=d>Passages work well as a weekly verse</span></span><span class=chev>${I.chev}</span></button>`;
+b+=notesBlock(p.r);
+const foot=many?`<div class=pager><button class="btn" data-a=vstep data-d=-1 ${i===0?'disabled':''} aria-label="Previous verse" data-l="Previous verse">${I.prev}</button><span class=small>${i+1} of ${refs.length}</span><button class="btn ${i===refs.length-1?'pri':''}" data-a=vstep data-d=1 data-l="Next verse">${i===refs.length-1?'Done':I.next}</button></div>`:'';
+return {t:p.r,tabs:many?0:1,body:b,foot,after:many?()=>bindHSwipe($('.scr .card'),()=>A.vstep({dataset:{d:'1'}}),()=>{if(i>0)A.vstep({dataset:{d:'-1'}})}):null}};
+function bindHSwipe(el,onLeft,onRight,skip){if(!el)return;el.style.touchAction='pan-y';let x0=null,y0=0,dx=0,dy=0;el.addEventListener('pointerdown',e=>{if(e.target.closest(skip||'button,textarea,input'))return;x0=e.clientX;y0=e.clientY;dx=dy=0});el.addEventListener('pointermove',e=>{if(x0===null)return;dx=e.clientX-x0;dy=e.clientY-y0});el.addEventListener('pointerup',()=>{if(x0===null)return;x0=null;if(Math.abs(dx)>70&&Math.abs(dy)<50){log('swipe',{dir:dx<0?'next':'prev'});(dx<0?onLeft:onRight)()}});el.addEventListener('pointercancel',()=>{x0=null})}
+function notesRow(r){const ns=notesFor(r);if(!ns.length)return '';const pr=ns.filter(n=>n.kind==='prayer').length,no=ns.length-pr;const lab=[no?no+' note'+(no>1?'s':''):'',pr?pr+' prayer'+(pr>1?'s':''):''].filter(Boolean).join(' · ');
+return `<button class=rowlink data-a=notesheet data-r="${esc(r)}" data-l="Your notes and prayers"><span style="min-width:0">Your notes and prayers<span class=d>${lab}</span><span class=d style="font-family:ui-serif,Georgia,serif;font-size:15px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">“${esc(ns[0].text)}”</span></span><span class=chev>${I.chev}</span></button>`}
+const noteHTML=n=>`<div class=note><span class=small>${n.kind==='prayer'?'<span class=ntag>Prayer</span> · ':''}${fdate(n.at)}</span>${n.q?`<br><span class=small><i>${esc(n.q)}</i></span>`:''}<br>${esc(n.text)}</div>`;
+function notesBlock(r){const ns=notesFor(r);return `<div class=sec>Your notes and prayers</div>${ns.map(noteHTML).join('')||'<p class=small>No notes on this verse yet.</p>'}<button class=btn data-a=addnote data-r="${esc(r)}">Add a note</button>`}
+SCR.needs=p=>{const c=p&&p.c||'';const fr=c==='fr';return {t:c?'By need':'What do you need today?',large:1,tabs:!fr,body:`<h1 class=big>${c?'Verses for what you need':'What do you need today?'}</h1>${whyLink('need')}<div class=needs>${NEEDS.map(n=>`<button data-a=go data-s=need data-c="${c}" data-i=${n.id} data-l="${esc(n.name)}">${esc(n.name)}</button>`).join('')}</div>
+<div class=sec>Or, how are you feeling?</div><div class=pills>${D.feel.map(([f])=>`<button class=pill data-a=go data-s=need data-c="${c}" data-f="${f}" data-l="${f}">${f}</button>`).join('')}</div>${fr?'<button class="btn pri" data-a=frseasonsdone>Done</button>':''}`}};
+SCR.need=p=>{let name,refs;if(p.f){const f=D.feel.find(x=>x[0]===p.f);if(Array.isArray(f[1])){name='When you feel '+p.f.toLowerCase();refs=f[1]}else{const n=needById(f[1]);name='When you feel '+p.f.toLowerCase();refs=n.refs}}else{const n=needById(p.i);name='Verses for '+(n.id==='love'?"God's love":n.name.toLowerCase());refs=n.refs}
+if(p.c){const fr=p.c==='fr';return {t:name,large:1,tabs:!fr,body:`<h1 class=big style="font-size:28px">${esc(name)}</h1><p class=small>Sample verses. The final lists will be chosen by a pastor.</p><div class=list>${refs.map(r=>`<div class=lrow><div class=grow><span class=ref>${esc(r)}</span><div class=p style="font-family:ui-serif,Georgia,serif;color:var(--muted);font-size:15px">${esc(TD(r))}</div></div><button class="pill${isIn(r)?' on':''}" data-a=addone data-r="${esc(r)}">${isIn(r)?'Added':'Add'}</button></div>`).join('')}</div><button class="btn pri" data-a=adddone>Done</button>`}}
+return {t:name,large:1,tabs:1,body:`<h1 class=big style="font-size:28px">${esc(name)}</h1><p class=small>Sample verses. The final lists will be chosen by a pastor.</p><div class=list>${refs.map(r=>vrow(r,'verse',`data-from=need data-q="${esc(p.f?'feel:'+p.f:'need:'+p.i)}"`)).join('')}</div>`}};
+
+SCR.weekly=()=>SCR.today({wo:1});
+SCR.pick=p=>{const next=p.m==='next';const refs=seqRefs('my:all');const cur=S.weekly&&S.weekly.ref;
+return {t:next?'Next week’s verse':'Choose a weekly verse',tabs:1,body:`<p style="margin:14px 0 4px"><b>Tap a verse to make it your weekly verse.</b></p><p class=small style="margin:0 0 8px">${next?'Your new week starts now.':'A fresh 7 days starts today.'}</p>
+${refs.length?`<div class=list>${refs.map(r=>`<button class=li data-a=pickv data-r="${esc(r)}" ${r===cur?'disabled style="opacity:.55"':''}><span class=ref>${esc(r)}</span>${r===cur?' <span class=small>This week</span>':''}<span class=p>${esc(TD(r))}</span></button>`).join('')}</div>`:`<div class=card><b>No saved verses yet</b><p class=muted>Use the suggested verse, or add some first.</p><button class="btn pri" data-a=pickv data-r="${SUG}">Use ${SUG}</button></div>`}
+<button class="btn ghost" data-a=go data-s=add>Add a new verse first</button>`}};
+function wkSheet(r,sel,mode){const box=$('.sheetscroll');const y=box?box.scrollTop:0;const lv=LEVELS.find(l=>l[0]===sel);
+sheet(`<h3>${mode==='change'?'Choose a level':'Stay with one verse for a week'}</h3>${mode==='change'?'':`<p>${esc(r||'')} stays on your widget for 7 days, with a short activity each day. Missed a day? The week carries on.</p>`}
+<p><b>How deep would you like to go?</b></p>${LEVELS.map(([k,n,d])=>`<button class="opt${sel===k?' on':''}" data-a=wkpick data-v=${k} data-r="${esc(r||'')}" data-m=${mode} aria-pressed="${sel===k}">${sel===k?'✓ ':''}${n}${k==='steady'?' <span style="font-weight:400">(most people)</span>':''}<br><span class=small style="font-weight:400;${sel===k?'color:inherit;opacity:.85':''}">${esc(d)}</span></button>`).join('')}
+${lv?`<div class=sec>Your 7 days with ${esc(lv[1])}</div><ul class=days style="margin-top:0">${STEPS[sel].map((x,i)=>`<li style="padding:6px 0"><span class=dd>${i+1}</span><span>${esc(x[1])} <span class=small>${esc(x[3])}</span>${sel==='deep'?'<span class=when>+ an extra idea</span>':''}</span></li>`).join('')}</ul>`:''}`,false,`<button class="btn pri huge" data-a=wkgo data-v=${sel} data-r="${esc(r||'')}" data-m=${mode}>${mode==='change'?'Use '+esc(lv[1]):'Start my week'}</button><button class="btn ghost" data-a=closeov>${mode==='change'?'Cancel':'Not now'}</button>`);
+const nb=$('.sheetscroll');if(nb)nb.scrollTop=y}
+SCR.pray=p=>{const ps=notesFor(p.r).filter(n=>n.kind==='prayer');const done=p.done;
+return {t:'Pray it',tabs:0,body:`<p class=verse>${esc(T(p.r))}</p><p class=ref>${esc(p.r)}</p>${done?'<p style="font-size:20px;margin:4px 0 0"><b>Amen.</b> Your prayer is saved with this verse.</p>':`<p>Pray this verse back to God in your own words. Start with its words, then make them personal: what you are thankful for, what you need, who you are thinking of.</p>${whyLink('pray')}`}
+${ps.length?`<div class=sec>Your prayers with this verse</div>${ps.map(noteHTML).join('')}`:''}
+<label class=f for=pnote>${done||ps.length?'Add to your prayer':'Write your prayer (optional)'}</label><textarea id=pnote placeholder="${done?'Anything more?':'Write it down, or just pray'}"></textarea><p class=hint>Tap the microphone on your keyboard to speak instead of type.</p>
+${done?`<button class="btn" data-a=prayadd data-r="${esc(p.r)}">Add</button><button class="btn pri" data-a=back data-l="Done praying">Done</button>`:`<button class="btn pri" data-a=praydone data-r="${esc(p.r)}">Amen</button>`}`}};
+SCR.lookback=p=>{const ns=notesFor(p.r).filter(n=>n.at>=(S.weekly?S.weekly.setAt:0));return {t:'Look back',tabs:0,body:`<h1 class=big style="font-size:26px">Your week with ${esc(p.r)}</h1><p class=verse>${esc(T(p.r))}</p><h2 style="font-size:20px;margin:18px 0 6px">${esc(LOOKQ)}</h2><p class=muted style="margin:0 0 8px">Take a moment with it. Write your answer if you’d like to keep it.</p><textarea id=lbnote placeholder="Write your answer, if you want"></textarea><p class=hint>Tap the microphone on your keyboard to speak instead of type.</p><button class=btn data-a=lbsave data-r="${esc(p.r)}">Save my answer</button>${whyLink('reflect')}<div class=sec>Your notes and prayers this week</div>${ns.map(noteHTML).join('')||'<p class=small>No notes this week, and that\'s fine.</p>'}
+<div class=sec>What next?</div><button class="btn pri" data-a=lookdone data-v=stay>Stay with this verse another week</button><button class=btn data-a=lookdone data-v=next>Give me a new verse</button><button class=btn data-a=lookdone data-v=choose>Choose my next verse</button>
+<p class=small style="margin-top:18px">Remain in Me is free. If it helps you, you can <button class="btn ghost" style="display:inline;width:auto;padding:0;min-height:0" data-a=go data-s=support>support it</button>.</p>`}};
+
+const hlVerse=r=>{const sel=new Set(M.sel);return T(r).split(/\s+/).map((w,i)=>sel.has(i)?`<b style="color:var(--ink)">${esc(w)}</b>`:esc(w)).join(' ')};
+const LOOKQ='What has God shown you through this verse this week?';
+const MSTEPS=['Settle','Read it slowly','What stands out?','Repeat it','Reflect','Pray'];
+function medRuns(){if(!M.sel.length)return [];const s=M.sel.slice().sort((a,b)=>a-b);const runs=[];let cur=[s[0]];for(let k=1;k<s.length;k++){if(s[k]===s[k-1]+1)cur.push(s[k]);else{runs.push(cur);cur=[s[k]]}}runs.push(cur);return runs}
+function medPhrase(words){if(!M.sel.length)return null;const s=M.sel.slice().sort((a,b)=>a-b);const runs=[];let cur=[s[0]];for(let k=1;k<s.length;k++){if(s[k]===s[k-1]+1)cur.push(s[k]);else{runs.push(cur);cur=[s[k]]}}runs.push(cur);return runs.map(r=>r.map(i=>words[i]).join(' ')).join(' … ')}
+SCR.med=()=>{const r=M.ref;const n=MSTEPS.length;const words=T(r).split(/\s+/);let b='';const q=REFLECT[0];
+const prog=`<button class=mprog data-a=msteps aria-label="Step ${M.step+1} of ${n}: ${MSTEPS[M.step]}. Show all steps" data-l="Meditate steps"><span class=bar>${MSTEPS.map((_,i)=>`<i class="${i<=M.step?'on':''}"></i>`).join('')}</span><span class=lbl>${esc(MSTEPS[M.step])} · ${M.step+1} of ${n} <span aria-hidden=true>▾</span></span></button>`;
+const note=`<textarea id=mnote placeholder="Write your answer, if you want">${esc(M.note||'')}</textarea><p class=hint>Tap the microphone on your keyboard to speak instead of type.</p>`;
+if(M.step===0)b=`<div class=body><h2>Settle</h2><p>Take a slow breath. Let your shoulders drop. You're here with God, and there's no rush.</p>${whyLink('meditate')}</div>`;
+if(M.step===1)b=`<div class=body><h2>Read it slowly</h2><p class=muted>Out loud if you can.</p><p class="verse${T(r).length<170?' lg':''}">${esc(TD(r))}</p><p class=ref>${esc(r)}</p><button class=btn data-a=speak data-r="${esc(r)}">${I.speak} Read aloud</button></div>`;
+if(M.step===2)b=`<div class=body><h2>What stands out?</h2><p class=muted>Read it again. Tap a word, or drag across a phrase like a highlighter.</p><p class=words id=mwords>${words.map((w,i)=>`<span class="w${M.sel.includes(i)?' sel':''}" data-i=${i} data-a=mw>${esc(w)}</span>`).join(' ')}</p><p class=small id=mselinfo>${M.sel.length?'Tap a highlighted word to clear it.':''}</p></div>`;
+if(M.step===3){const runs=medRuns();const one=runs.length===1&&!M.repWhole;const rc=M.rc||0;const sel=new Set(M.sel);
+const txt=one?`<p class="verse lg center" style="margin:14px 0 4px">${esc(runs[0].map(i=>words[i]).join(' '))}</p><p class="small center" style="margin:0">From ${esc(r)} · <button class=lnk data-a=repmode data-v=1 style="border:0;background:none;text-decoration:underline;font:inherit;color:var(--ink);min-height:36px;cursor:pointer">Say the whole verse instead</button></p>`
+:`<p class="verse center" style="margin:14px 0 4px">${words.map((w,i)=>sel.has(i)?`<b style="text-decoration:underline;text-underline-offset:4px">${esc(w)}</b>`:esc(w)).join(' ')}</p>${runs.length===1?`<p class="small center" style="margin:0"><button class=lnk data-a=repmode data-v=0 style="border:0;background:none;text-decoration:underline;font:inherit;color:var(--ink);min-height:36px;cursor:pointer">Say just the words you highlighted</button></p>`:runs.length>1?'<p class="small center" style="margin:0">Your highlighted words are in bold. Let them carry the weight.</p>':words.length>40?'<p class="small center" style="margin:0">Tip: go back and highlight a phrase to repeat just that.</p>':''}`;
+b=`<div class=body><h2>Repeat it</h2><p class=muted>Say ${one?'these words':'the verse'} slowly, quietly or in your mind, three times.</p>${txt}<div class=breath id=breath aria-hidden=true></div><p class="small center" style="margin:0">The circle keeps an unhurried pace.</p><p class=center id=bcount style="font-weight:700;margin:12px 0 0">${rc>=3?'✓ Three times. Go on when you’re ready.':'Say it… '+(rc+1)+' of 3'}</p><div class=rdots aria-hidden=true>${[0,1,2].map(i=>`<i class="${i<rc?'on':''}"></i>`).join('')}</div><button class=btn data-a=rsaid ${rc>=3?'disabled':''}>I said it</button></div>`}
+if(M.step===4)b=`<div class=body><p class=versetop>${hlVerse(r)}<br><b style="font-family:-apple-system,system-ui,sans-serif;font-size:13px">${esc(r)}</b></p><h2>Reflect</h2><p style="font-size:20px;margin:0 0 6px">${esc(q)}</p><p class=muted style="margin:0 0 4px">Sit with the question. Write your answer if you'd like to remember it.</p><button class=whyl data-a=mhints aria-expanded="${!!M.hints}" data-l="Three questions to help you reflect">Three questions to help you reflect</button>${M.hints?`<ul class=hints><li>What does it show you about God?</li><li>What does it show you about yourself?</li><li>What will you do with it today?</li></ul>`:''}${note}${whyLink('reflect')}</div>`;
+if(M.step===5)b=`<div class=body><p class=versetop>${hlVerse(r)}<br><b style="font-family:-apple-system,system-ui,sans-serif;font-size:13px">${esc(r)}</b></p><h2>Pray</h2><p style="font-size:20px;margin:0 0 6px">Now talk to God about it, in your own words.</p><p class=muted style="margin:0 0 10px">Thank Him, ask Him, or simply be still with Him.</p>${M.note&&M.note.trim()?`<div class=note><span class=small>Your reflection</span><br>${esc(M.note)}</div>`:''}<label class=f for=mprayer>Write your prayer (optional)</label><textarea id=mprayer placeholder="Write it down, or just pray">${esc(M.prayer||'')}</textarea><p class=hint>Tap the microphone on your keyboard to speak instead of type.</p>${whyLink('pray')}</div>`;
+const last=M.step===n-1;
+const foot=`<div class=mnav>${M.step>0?`<button class="btn bkb" data-a=mprev aria-label="Back to ${esc(MSTEPS[M.step-1])}" data-l="Meditate back">${I.prev} Back</button>`:''}<button class="btn pri huge" data-a=${last?'mfinish':'mnext'} data-l="${last?'Amen':'Next'}">${M.step===0?'Begin':last?'Amen':'Next: '+esc(MSTEPS[M.step+1])}</button></div>`;
+return {full:1,body:`<div class=top style="border:0"><button class=ib data-a=mclose aria-label="Close" data-l="Close meditate">${I.close}</button><span class=tt>Meditate</span><span></span></div><div class=med>${prog}${b}${foot}</div>`,after:()=>{bindHSwipe($('.med'),()=>{if(M.step<MSTEPS.length-1)A.mnext()},()=>{if(M.step>0)A.mprev()},'textarea,input,.words,.mprog');bindHighlighter()}}};
+function bindHighlighter(){const box=$('#mwords');if(!box)return;let start=null,mode=true,base=[];
+const idxAt=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.classList.contains('w')&&box.contains(el)?+el.dataset.i:null};
+const paint=()=>box.querySelectorAll('.w').forEach(el=>el.classList.toggle('sel',M.sel.includes(+el.dataset.i)));
+const apply=(a)=>{const lo=Math.min(start,a),hi=Math.max(start,a);const set=new Set(base);for(let k=lo;k<=hi;k++){if(mode)set.add(k);else set.delete(k)}M.sel=[...set];paint()};
+box.addEventListener('pointerdown',e=>{const i=idxAt(e);if(i===null)return;e.preventDefault();start=i;base=M.sel.slice();mode=!M.sel.includes(i);apply(i);box.setPointerCapture&&box.setPointerCapture(e.pointerId)});
+box.addEventListener('pointermove',e=>{if(start===null)return;const i=idxAt(e);if(i!==null)apply(i)});
+const end=()=>{if(start===null)return;start=null;log('highlight',{n:M.sel.length});const inf=$('#mselinfo');if(inf)inf.textContent=M.sel.length?'Tap a highlighted word to clear it.':''};
+box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end)}
+SCR['med-done']=()=>{const r=M.ref;return {full:1,body:`<div class=fr><div class=grow></div><div class=mark>✓</div><h1 class=center>Amen</h1><p class=center>You spent time with <b>${esc(r)}</b>.${M.noted||M.prayed?' What you wrote is saved with the verse.':''}</p>${M.savedNote?`<div class=note style="text-align:left">${M.savedNote.q?`<span class=small><i>${esc(M.savedNote.q)}</i></span><br>`:''}${esc(M.savedNote.text)}</div>`:''}${M.savedPrayer?`<div class=note style="text-align:left"><span class=ntag>Prayer</span><br>${esc(M.savedPrayer.text)}</div>`:''}<div class=grow></div>
+${isAndroid()||carrying(r)?'':`<button class=btn data-a=carry data-r="${esc(r)}" data-l="Carry it with me today (Amen)">${I.carry} Carry it with me today</button>`}
+${isSaved(r)?'':`<button class=btn data-a=save data-r="${esc(r)}">${I.save} Save this verse</button>`}
+${S.weekly&&S.weekly.ref===r?'':`<button class=btn data-a=wk data-r="${esc(r)}">${I.week} Make it my weekly verse</button>`}
+<button class="btn pri huge" data-a=mexit>${M.origin==='fr'?'Continue setup':'Done'}</button></div>`}};
+
+SCR.memorise=p=>{const r=p.r;const st=p.st??1;const sp=isPassage(r)?splitRef(r):null;const one=sp&&p.v?verseText(r,p.v):null;const words=(one||T(r)).split(/\s+/);const rev=p.rev||[];
+const vbar=sp?`<div class=pills style="margin:12px 0 0" role=group aria-label="Which verse"><button class="pill${!p.v?' on':''}" data-a=mverse data-v="" aria-pressed="${!p.v}">All</button>${Array.from({length:sp.v2-sp.v1+1},(_,k)=>sp.v1+k).map(v=>`<button class="pill${p.v===v?' on':''}" data-a=mverse data-v=${v} aria-pressed="${p.v===v}">Verse ${v}</button>`).join('')}</div>`:'';
+const hid=(i)=>st===0?false:st===1?i%3===1:true;
+const show=(w,i)=>{if(!hid(i)||rev.includes(i))return esc(w);const first=w.match(/[A-Za-zÀ-ɏ]/);const label=st>=2&&st<3&&first?w.slice(0,w.indexOf(first[0])+1)+' …':'  ';return `<button data-a=mreveal data-i=${i} aria-label="Reveal word">${esc(st===3?'  ':label)}</button>`};
+const names=['Full','Some hidden','First letters','From memory'];
+const known=S.known.includes(r);
+return {t:'Memorize',tabs:0,body:`${vbar}<div class=seg role=group aria-label="How much is hidden">${names.map((nm,i)=>`<button class="${i===st?'on':''}" data-a=mjump data-v=${i} aria-pressed="${i===st}">${esc(nm)}</button>`).join('')}</div><div class=card><p class=memw>${words.map(show).join(' ')}</p><p class=ref>${esc(sp&&p.v?sp.b+' '+sp.c+':'+p.v:r)}</p></div><p class=small>Tap a hidden word to see it.</p>${whyLink('memorize')}
+<div class=grid2><button class=btn data-a=mstage data-d=-1 ${st===0?'disabled':''}>Easier</button><button class="btn pri" data-a=mstage data-d=1 ${st===3?'disabled':''}>Harder</button></div>
+${st===3?`<button class=btn data-a=mstage data-d=-3>Show the verse to check</button>`:''}
+${known?`<p class=center style="margin:16px 0 4px"><b>✓ Known by heart</b></p><p class="small center" style="margin:0 0 8px">That’s ${S.known.length} verse${S.known.length===1?'':'s'} you know by heart. It’s marked in My verses. Keep practicing any time.</p><button class="btn pri huge" data-a=back data-l="Done after known">Done</button>`:`<button class=btn data-a=known data-r="${esc(r)}">I know it by heart</button><button class="btn ghost" data-a=back data-l="Done memorizing">Done for now</button>`}`}};
+SCR.reader=p=>{const sp=splitRef(p.r.replace(/ \(your text\)$/,''));if(!sp)return {t:'Reader',tabs:0,body:'<p class=small style="margin-top:20px">This verse uses your own text, so the chapter isn\u2019t available.</p>'};if(!BIBLE){loadBible().then(R,()=>toast("Couldn't load the Bible. Check your connection."));return {t:sp?sp.b+' '+sp.c:'Reader',tabs:0,body:'<p class=small style="margin-top:20px">Loading the Bible…</p>'}}
+const b=p.cb||sp.b,c=p.cc||sp.c;const home=b===sp.b&&c===sp.c;const vs=BIBLE.get(b+'|'+c)||[];const pv=chapStep(b,c,-1),nx=chapStep(b,c,1);const isRef=!/\(your text\)$/.test(p.r);
+return {t:b+' '+c,tabs:0,right:`<button class=whyl data-a=why data-k=context data-l="Why read it in context?" aria-label="Why read it in context?">Why?</button>`,body:`<div id=rtext style="font-family:'New York',ui-serif,Georgia,serif;font-size:18px;line-height:1.6;margin-top:10px">${vs.map((v,i)=>{const on=home&&i+1>=sp.v1&&i+1<=sp.v2;return `${home&&i+1===sp.v1?`<span class=small style="display:block;font-family:-apple-system,system-ui,sans-serif;font-weight:700;margin:10px 0 2px">${sp.v2>sp.v1?'Your verses':'Your verse'}</span>`:''}<span ${on?'id=hl style="background:var(--line);border-radius:4px;padding:2px 0;box-decoration-break:clone;-webkit-box-decoration-break:clone"':''}><sup class=small>${i+1}</sup> ${esc(v)}</span>`}).join(' ')}</div><p class=small style="margin-top:20px">Berean Standard Bible (BSB). Public domain.</p>
+${home?'':`<button class=btn data-a=rhome data-l="Back to the verse">Back to ${esc(p.r)}</button>`}<p class="small center">Swipe left or right for the next or previous chapter.</p>`,
+foot:`<div class=rnav><button class=btn data-a=rchap data-d=-1 ${pv?'':'disabled'} data-l="Previous chapter">${I.prev} ${pv?esc(pv[0]+' '+pv[1]):''}</button><button class=btn data-a=rchap data-d=1 ${nx?'':'disabled'} data-l="Next chapter">${nx?esc(nx[0]+' '+nx[1]):''} ${I.next}</button><button class="btn pri" data-a=rdone data-r="${esc(p.r)}" data-l="Done reading" style="grid-column:1/-1">Done</button></div>`,
+after:()=>{const e=$('#hl');if(e&&home&&!p.moved)e.scrollIntoView({block:'center'});bindHSwipe($('#rtext'),()=>{if(nx)A.rchap({dataset:{d:'1'}})},()=>{if(pv)A.rchap({dataset:{d:'-1'}})})}}};
+function chapStep(b,c,d){if(!BIBLE)return null;if(BIBLE.get(b+'|'+(c+d)))return [b,c+d];const bi=D.books.indexOf(b)+d;const nb=D.books[bi];if(!nb)return null;if(d>0)return BIBLE.get(nb+'|1')?[nb,1]:null;let n=1;while(BIBLE.get(nb+'|'+(n+1)))n++;return [nb,n]}
+
+SCR.verses=p=>{const n=S.my.length;const f=p.f||'all';const q='my:'+f;const refs=f==='notes'?[]:seqRefs(q);
+let b=`<h1 class=big>My verses</h1><button class="btn pri" data-a=go data-s=add data-l="Add verses">${I.plus} Add verses</button>`;
+if(n||S.lists.length)b+=`<div class=sec>Your lists</div><div class=list>${S.lists.map(l=>`<button class=li data-a=go data-s=list data-i=${l.id} style="display:flex;justify-content:space-between;align-items:center"><span><span class=ref>${esc(l.name)}</span> <span class=small>${l.refs.length} verse${l.refs.length===1?'':'s'}</span></span><span class=chev>${I.chev}</span></button>`).join('')}<button class=li data-a=newlist data-l="New list" style="font-weight:600">${I.plus} New list</button></div><div class=sec>Your verses</div>`;
+const chips=[['all','All']];if(S.known.length)chips.push(['known','Known by heart']);if((S.pastWeeks||[]).length)chips.push(['past','Past weekly verses']);chips.push(['notes','Notes'+(S.notes.length?' ('+S.notes.length+')':'')]);
+if(n)b+=`<div class=chips role=tablist>${chips.map(([k,nm])=>`<button class="pill${f===k?' on':''}" data-a=vfilter data-v="${esc(k)}" role=tab aria-selected="${f===k}">${esc(nm)}</button>`).join('')}</div>`;
+if(f==='notes')return {tabs:1,hideTop:1,body:b+`<input type=search id=nsearch placeholder="Search notes" style="margin-top:8px"><div id=nlist>${notesList('')}</div>`};
+b+=`<p class=small>${refs.length} verse${refs.length===1?'':'s'}${f==='all'&&S.known.length?` · ${S.known.length} known by heart`:''}</p>`;
+if(refs.length>1)b+=`<div class=grid2 style="grid-template-columns:1fr auto"><button class="btn" data-a=vgo data-q="${esc(q)}" data-l="Go through my verses">${I.cards} Go through them</button><button class="btn" data-a=vgo data-q="${esc(q)}" data-sh=1 aria-label="Shuffle and go through" data-l="Shuffle">${I.shuffle}</button></div>`;
+b+=refs.length?`<div class=list>${refs.map(r=>{const m=verseMeta(r);return `<button class=li data-a=go data-s=verse data-r="${esc(r)}" data-q="${esc(q)}" data-from=my><span class=ref>${esc(r)}</span>${m?` <span class=small>${esc(m)}</span>`:''}<span class=p>${esc(TD(r))}</span></button>`}).join('')}</div>`:(n?`<p class=small>No verses here yet.</p>`:`<div class=card><b>No verses yet</b><p class=muted>Add a few that mean something to you. Your widget and reminders will use them.</p></div>`);
+
+if(!n&&S.notes.length)b+=`<button class=rowlink data-a=go data-s=notes data-l="Notes"><span>Notes<span class=d>${S.notes.length} note${S.notes.length===1?'':'s'}</span></span><span class=chev>${I.chev}</span></button>`;
+
+return {tabs:1,hideTop:1,body:b}};
+SCR.add=p=>{const l=addList();return {t:l?'Add to '+l.name:'Add verses',tabs:1,body:`${l?`<p class=small style="margin:6px 0 8px">Verses you add go into this list and into My verses. Tap Done when you’re finished.</p>`:'<p class=small>Discover is the easiest place to start.</p>'}${addRows('add')}`}};
+SCR.discover=p=>{const i=p.i||0,kept=p.k||0,list=D.discover;const fr=p.c==='fr';
+if(i>=list.length||p.end)return {t:'Discover',full:fr,tabs:!fr,body:`<div class=${fr?'fr':''}><div class=grow></div><div class=mark>✓</div><h1 class=center style="font-size:26px">You kept ${kept} verse${kept===1?'':'s'}</h1><p class=center>${kept?(addList()?`They’re in “${esc(addList().name)}” and My verses.`:'They\'re in My verses.'):'You can add verses any time.'}</p><div class=grow></div><button class="btn pri huge" data-a=discdone data-c="${fr?'fr':''}">Continue</button></div>`};
+const r=list[i];return {t:'Discover',full:fr,tabs:!fr,body:`${fr?`<div class=top style="border:0"><button class=ib data-a=discdone data-c=fr aria-label="Close and go back to setup" data-l="Close discover">${I.close}</button><span class=tt>Discover</span><span></span></div>`:''}<div class=${fr?'fr':''} ${fr?'style="padding-top:4px"':''}><div class=dcount><span>${i+1} of ${list.length}</span><span>${kept} kept</span></div>
+<div class=dcard id=dcard><p class="verse${T(r).length<150?' lg':''}" style="margin-top:auto">${esc(T(r))}</p><p class=ref style="margin-bottom:auto">${esc(r)}</p></div>
+<div class=grid2 style="margin-top:12px"><button class="btn huge" data-a=disc data-v=0 data-l="Skip">Skip</button><button class="btn pri huge" data-a=disc data-v=1 data-l="Keep">Keep</button></div>
+<p class="small center">Or swipe: right to keep, left to skip.</p>
+<button class="btn ghost" data-a=discend data-l="That's enough for now">That's enough for now</button></div>`}};
+SCR.seasons=p=>({t:'By season',tabs:p.c!=='fr',body:`<p class=small>Verses for what you're going through.</p>${SEASONS.map(s=>`<button class=rowlink data-a=go data-s=season data-i=${s.id} data-c="${p.c||''}"><span>${esc(s.name)}<span class=d>${s.refs.length} verses</span></span><span class=chev>${I.chev}</span></button>`).join('')}${p.c==='fr'?'<button class="btn pri" data-a=frseasonsdone>Done</button>':''}`});
+SCR.season=p=>{const s=SEASONS.find(x=>x.id===p.i);const all=s.refs.every(isIn);return {t:s.name,tabs:p.c!=='fr',body:`<button class="btn ${all?'':'pri'}" data-a=addall data-i=${s.id} ${all?'disabled':''}>${all?'✓ All added':'Add all '+s.refs.length}</button><div class=list>${s.refs.map(r=>`<div class=lrow><div class=grow><span class=ref>${esc(r)}</span><div class=p style="font-family:ui-serif,Georgia,serif;color:var(--muted);font-size:15px">${esc(TD(r))}</div></div><button class="pill${isIn(r)?' on':''}" data-a=addone data-r="${esc(r)}">${isIn(r)?'Added':'Add'}</button></div>`).join('')}</div>${p.c==='fr'?'<button class="btn pri" data-a=frseasonsdone>Done</button>':'<button class="btn pri" data-a=adddone>Done</button>'}`}};
+SCR.type=p=>{const fr=p.c==='fr';return {t:'Type or paste',full:0,tabs:!fr,body:`${p.pr?`<h1 class=big style="font-size:24px">${esc(p.pr)}</h1>`:''}${p.paste?`<label class=f for=pref>Reference</label><input type=text id=pref placeholder="e.g. John 15:4" autocomplete=off><label class=f for=ptext>Verse text, from your own Bible</label><textarea id=ptext placeholder="Paste or type the words"></textarea><button class="btn pri" data-a=pasteadd data-c="${p.c||''}">Add</button><button class="btn ghost" data-a=typemode data-v=0>Type references instead</button>`:`<label class=f for=tin>Type one or more references</label><textarea id=tin placeholder="e.g. Psalm 23:1, John 15:4, Romans 8:28" autocapitalize=words></textarea><div id=tprev></div><button class="btn pri" data-a=typeadd data-c="${p.c||''}" id=tadd disabled>Add verses</button><button class="btn ghost" data-a=typemode data-v=1>Paste text from another translation</button>`}`}};
+SCR.prompts=p=>({t:'Verses you already love',tabs:!(p&&p.c==='fr'),body:`<p class=small>A question can bring a verse to mind.</p>${PROMPTS.map(x=>`<button class=rowlink data-a=go data-s=type data-c="${esc(p&&p.c||'')}" data-pr="${esc(x)}"><span>${esc(x)}</span><span class=chev>${I.chev}</span></button>`).join('')}`});
+SCR.notes=()=>({t:'Notes',tabs:1,body:`<input type=search id=nsearch placeholder="Search notes" style="margin-top:12px"><div id=nlist>${notesList('')}</div>`});
+function notesList(q){const ns=S.notes.filter(n=>!q||(n.text+' '+n.ref).toLowerCase().includes(q.toLowerCase())).sort((a,b)=>b.at-a.at);return ns.length?`<div class=list>${ns.map(n=>`<button class=li data-a=go data-s=verse data-r="${esc(n.ref)}"><span class=ref>${esc(n.ref)}</span> <span class=small>${fdate(n.at)}</span><span class=p style="font-family:inherit">${esc(n.text)}</span></button>`).join('')}</div>`:`<div class=card><b>${q?'No notes match':'No notes yet'}</b><p class=muted>Notes you write after meditating or on a verse appear here.</p></div>`}
+SCR.list=p=>{addTo=null;const l=S.lists.find(x=>x.id===p.i);if(!l)return {t:'List',tabs:1,body:'<p>This list was deleted.</p>'};const used=S.widgetList===l.id;
+return {t:l.name,tabs:1,body:`<h1 class=big style="font-size:28px">${esc(l.name)}</h1><p class=small style="margin-top:-4px">${l.refs.length} verse${l.refs.length===1?'':'s'}${used?' · Used for Today’s verse':''}</p>
+<button class="btn pri" data-a=listaddmenu data-i=${l.id}>${I.plus} Add verses</button>
+${l.refs.length?`${l.refs.length>1?`<button class="btn" data-a=vgo data-q="my:${l.id}" style="margin-top:8px">${I.cards} Go through them</button>`:''}<div class=list>${l.refs.map(r=>vrow(r,'verse',`data-q="my:${l.id}"`)).join('')}</div>`:'<div class=card><b>No verses in this list yet</b><p class=muted>Add verses you already have, or find new ones.</p></div>'}
+<button class="btn" data-a=listwidget data-i=${l.id}>${used?'✓ Used for Today’s verse':'Use this list for Today’s verse'}</button><button class="btn ghost" data-a=listdel data-i=${l.id}>Delete list</button>`}};
+SCR.settings=()=>({tabs:1,hideTop:1,body:`<h1 class=big>Settings</h1>
+<div class=sec>Your app</div>
+<button class=rowlink data-a=go data-s=set-today data-l="Today's verse"><span>Today’s verse<span class=d>${esc(srcLine())}</span></span><span class=chev>${I.chev}</span></button>
+<button class=rowlink data-a=go data-s=set-widget><span>Widget<span class=d>Shows today’s verse</span></span><span class=chev>${I.chev}</span></button>
+<button class=rowlink data-a=go data-s=set-reminders><span>Reminders<span class=d>${S.setup.reminders.length?S.setup.reminders.map(fmtTime).join(', '):'None yet'}</span></span><span class=chev>${I.chev}</span></button>
+<button class=rowlink data-a=go data-s=set-bible><span>Bible<span class=d>${esc(S.setup.bible)}</span></span><span class=chev>${I.chev}</span></button>
+<button class=rowlink data-a=go data-s=set-voice data-l="Read aloud settings"><span>Read aloud<span class=d>${S.voice==='human'?'A real voice: Bob Souer':'Your phone’s voice'+(phoneVoice()?': '+esc(phoneVoice().name):'')}</span></span><span class=chev>${I.chev}</span></button>
+<div class=sec>Support</div>
+<button class=rowlink data-a=go data-s=support data-l="Support"><span>Support Remain in Me<span class=d>Give once, or become a Supporter</span></span><span class=chev>${I.chev}</span></button>
+<button class=rowlink data-a=go data-s=support data-l="Themes"><span>Widget designs and picture styles<span class=d>For Supporters</span></span><span class=chev>${I.chev}</span></button>
+<div class=sec>More</div>
+<button class=rowlink data-a=stub data-v="In the app, this saves a file of your verses and notes."><span>Export my verses and notes</span><span class=chev>${I.chev}</span></button>
+<button class=rowlink data-a=go data-s=about data-l="About"><span>About Remain in Me<span class=d>Why it exists, why we do what we do, credits</span></span><span class=chev>${I.chev}</span></button>`});
+SCR['set-voice']=()=>{const vs=phoneVoices();const pv=phoneVoice();const hum=S.voice==='human';
+return {t:'Read aloud',tabs:1,body:`<p class=small style="margin-top:12px">Choose the voice that reads verses to you.</p>${whyLink('aloud')}
+<div class=list><div class=vopt><button class="opt${hum?' on':''}" data-a=voicepick data-v=human aria-pressed="${hum}">${hum?'● ':'○ '}A real voice: Bob Souer<span class=d style="display:block;font-weight:400;font-size:13px;color:var(--muted)">A professional narrator reading the Berean Standard Bible. Free for everyone.</span></button><button class=ib data-a=vsample data-v=human aria-label="Play a sample">${I.play}</button></div>
+<div class=vopt><button class="opt${hum?'':' on'}" data-a=voicepick data-v=phone aria-pressed="${!hum}">${hum?'○ ':'● '}Your phone’s voice<span class=d style="display:block;font-weight:400;font-size:13px;color:var(--muted)">Works for every verse and every translation, even offline.</span></button><button class=ib data-a=vsample data-v=phone data-n="${esc(pv?pv.name:'')}" aria-label="Play a sample">${I.play}</button></div></div>
+<p class=small>With the real voice, verses it doesn’t cover yet (or text you pasted from another translation) use your phone’s voice.</p>
+${vs.length?`<div class=sec>Phone voices on this device</div><div class=list>${vs.slice(0,12).map(v=>`<div class=vopt><button class="opt${!hum&&pv&&pv.name===v.name?' on':''}" data-a=voicepick data-v=phone data-n="${esc(v.name)}">${!hum&&pv&&pv.name===v.name?'● ':'○ '}${esc(vlabel(v))}</button><button class=ib data-a=vsample data-v=phone data-n="${esc(v.name)}" aria-label="Play ${esc(v.name)}">${I.play}</button></div>`).join('')}</div>`:''}
+<div class=card><b>Sounds robotic?</b><p style="margin:6px 0 0">Your phone has nicer voices you can download for free.</p><ol class=steps><li>Open your iPhone <b>Settings</b>.</li><li>Tap <b>Accessibility</b>, then <b>Spoken Content</b> (or <b>Read &amp; Speak</b>), then <b>Voices</b>, then <b>English</b>.</li><li>Download a voice marked <b>Premium</b> or <b>Enhanced</b>, such as Ava or Zoe.</li><li>Come back here and choose it.</li></ol><p class=small style="margin:0">Android: Settings › Accessibility › Text-to-speech.</p></div>
+<p class=small>In this test version the real voice covers the app’s ${Object.keys(CLIPS).length} sample verses. In the app it will cover the whole Bible (BSB).</p>`}};
+SCR.about=()=>({t:'About',tabs:1,body:`<div class=mark style="margin-top:16px">R</div><h1 class="big center" style="font-size:26px">Remain in Me</h1><p class="small center">Test version 0.2</p>
+<div class=card><b>Why this app exists</b><p>We made this app to help you abide in Christ through the Word. As you meditate, memorize and read Scripture, you can experience Jesus and be transformed by His Word and the power of the Holy Spirit.</p><p class=versetop style="margin-bottom:10px">Jesus said: “I am the vine and you are the branches. The one who remains in Me, and I in him, will bear much fruit. For apart from Me you can do nothing.”<br><b style="font-family:-apple-system,system-ui,sans-serif;font-size:13px">John 15:5</b></p><p class=versetop>“If you remain in Me and My words remain in you, ask whatever you wish, and it will be done for you.”<br><b style="font-family:-apple-system,system-ui,sans-serif;font-size:13px">John 15:7</b></p><p>Believers who make a regular habit of Scripture meditation and memorization are empowered to live a fruitful life and to stay in consistent fellowship and communion with Jesus.</p><p>We believe this app will make it easier for you to do this.</p><p style="margin-bottom:0"><i>Francois du Toit, Pastor</i></p></div>
+<div class=sec>Why we do what we do</div><div class=list>${Object.keys(WHYS).map(k=>`<button class=rowlink data-a=why data-k=${k} data-l="${WHYS[k].t}"><span>${esc(WHYS[k].t)}</span><span class=chev>${I.chev}</span></button>`).join('')}</div>
+<div class=sec>Our promises</div><div class=list><div class=lrow><span class=grow>Free, with no ads. The core of the app stays free for everyone.</span></div><div class=lrow><span class=grow>Your verses and notes stay on your phone. No account needed.</span></div><div class=lrow><span class=grow>No AI-written Scripture or prayers.</span></div></div>
+<button class=rowlink data-a=stub data-v="In the app, this opens an email to send feedback."><span>Send feedback</span><span class=chev>${I.chev}</span></button>
+<button class=rowlink data-a=stub data-v="In the app, this opens the privacy policy."><span>Privacy policy</span><span class=chev>${I.chev}</span></button>
+<div class=sec>Credits</div><div class=list>
+<div class=lrow><span class=grow><b>Berean Standard Bible (BSB)</b><br><span class=small>Public domain. <button class="btn ghost" style="display:inline;width:auto;padding:0;min-height:0;font-size:13px" data-a=bsb>About the BSB</button></span></span></div>
+<div class=lrow><span class=grow><b>BSB audio</b><br><span class=small>Narrated by Bob Souer. Public domain (CC0).</span></span></div>
+<div class=lrow><span class=grow><b>King James Version, World English Bible</b><br><span class=small>Public domain.</span></span></div>
+<div class=lrow><span class=grow><b>Topical verse lists</b><br><span class=small>Chosen by a pastor, with help from OpenBible.info (CC BY).</span></span></div></div>`});
+SCR['set-widget']=()=>{const r=widgetRef(0);const l=S.widgetList&&S.lists.find(x=>x.id===S.widgetList);
+const why=S.weekly?'today’s verse, your weekly verse until the week ends':S.widgetList==='vod'?'today’s verse, from well-loved verses':l&&l.refs.length?`today’s verse, from “${esc(l.name)}”`:S.my.length?'today’s verse, from your verses':'today’s verse, from well-loved verses until you add your own';
+const cur=S.widgetList==='vod'?'vod':l?l.id:'';
+const opt=(id,name,d)=>`<button class="opt${cur===id?' on':''}" data-a=wlist data-i="${id}" aria-pressed="${cur===id}">${cur===id?'✓ ':''}${esc(name)}${d?`<span style="display:block;font-weight:400;font-size:13px;opacity:.8">${esc(d)}</span>`:''}</button>`;
+const pv=isPassage(r)?wVerse(r):null;
+return {t:'Widget',tabs:1,body:`<div class=mock><div class=small style="margin-bottom:8px">Lock screen</div><div class=mw><b>${esc(r)}</b><br>${esc(clip(widgetText(r),70))}</div></div>
+<p><b>Right now your widget shows ${esc(r)}:</b> ${why}. Reminders show the same verse.</p>
+${pv?`<div class=banner>This is a passage, so the lock screen shows one verse from it: <b>verse ${pv}</b>. The large home screen widget shows the whole passage.<br><button class="btn ghost" style="padding:0;min-height:40px;width:auto" data-a=wvpick data-r="${esc(r)}">Choose the verse for your widget</button></div>`:''}
+<button class=rowlink data-a=go data-s=set-today data-l="Change today's verse"><span>Change where today’s verse comes from<span class=d>${esc(srcLine())}</span></span><span class=chev>${I.chev}</span></button>
+<button class=btn data-a=go data-s=fr-widget data-c=app>How to add the widget</button>
+${isAndroid()?'':`<div class=sec>Carry a verse on your lock screen</div><p style="margin:4px 0">A bigger view of your verse, on your lock screen and at the top of your screen, for up to 8 hours. Start it from <b>More</b> on any verse, or after you meditate. Swipe it away any time.</p>${carrying(r)?`<p class=small>Now carrying ${esc(r)}, until ${esc(fmtClock(S.carry.until))}.</p><button class=btn data-a=carrystop data-r="${esc(r)}">Remove from my lock screen</button>`:`<button class=btn data-a=carry data-r="${esc(r)}" data-l="Carry today's verse (Widget settings)">${I.carry} Carry today’s verse</button>`}<button class="btn ghost" data-a=carrysee data-l="See how it looks">See how it looks</button>`}`}};
+SCR['set-reminders']=()=>({t:'Reminders',tabs:1,body:`${S.setup.notif!=='allowed'?`<div class=banner>Notifications are ${S.setup.notif==='denied'?'off':'not turned on yet'}. <button class="btn ghost" style="display:inline;width:auto;padding:0;min-height:0" data-a=notifon>Turn on</button></div>`:''}${whyLink('reminders')}
+${remEditor()}
+<div class=sec>Quiet hours</div><div class=list><div class=lrow><span class=grow>9:00 pm to 7:00 am</span><span class=small>No reminders</span></div></div>
+<button class=btn data-a=testrem>Send a test reminder</button>`});
+SCR['set-bible']=()=>({t:'Bible',tabs:1,body:bibleChooser()});
+SCR['set-rhythm']=()=>SCR['set-today']();
+SCR['set-today']=()=>{const wk=!!S.weekly;const cur=S.widgetList==='vod'?'vod':(S.widgetList&&S.lists.find(l=>l.id===S.widgetList))?S.widgetList:'';
+const opt=(id,name,d)=>`<button class="opt${cur===id?' on':''}" data-a=wlist data-i="${id}" aria-pressed="${cur===id}">${cur===id?'✓ ':''}${esc(name)}${d?`<span style="display:block;font-weight:400;font-size:13px;opacity:.85">${esc(d)}</span>`:''}</button>`;
+return {t:'Today’s verse',tabs:1,body:`<p class=small style="margin-top:12px">Today, your widget and your reminders always show the same verse: today’s verse.</p>
+<div class=sec>How often it changes</div>
+<button class="opt${wk?'':' on'}" data-a=rhythm data-v=daily aria-pressed="${!wk}">${wk?'':'✓ '}A new verse each day</button>
+<button class="opt${wk?' on':''}" data-a=rhythm data-v=weekly aria-pressed="${wk}">${wk?'✓ ':''}Stay with one verse for a week<span style="display:block;font-weight:400;font-size:13px;opacity:.85">${wk?'Now: '+esc(S.weekly.ref)+' · '+esc(LEVELS.find(l=>l[0]===S.weekly.level)[1])+' · day '+Math.min(wkDay(),7)+' of 7':'A short activity each day for 7 days'}</span></button>
+${wk?`<button class=btn data-a=wlevel>Change level</button>`:''}
+<p class=small>You can also change this on Today.</p>
+<div class=sec>${wk?'Where the next weekly verse comes from':'Where it comes from'}</div>
+${opt('','My verses',S.my.length?S.my.length+' verse'+(S.my.length===1?'':'s')+', taking turns':'You haven’t added any yet, so you’ll see well-loved verses until you do')}${S.lists.map(x=>opt(x.id,x.name,x.refs.length+' verse'+(x.refs.length===1?'':'s')+', taking turns')).join('')}${opt('vod','Well-loved verses','Chosen by a pastor. Good when you’d like something new')}
+${whyLink('weekly')}`}};
+SCR.support=()=>{flags.support=true;return {t:'Support',tabs:1,body:`<h1 class=big style="font-size:26px">Keep Remain in Me free</h1><p>The app is free, with no ads, and everything you need stays free. If it helps you, you can help keep it going.</p>
+<div class=sec>Give once</div><div class=grid2>${['$1.99','$4.99','$9.99','$24.99'].map(p=>`<button class=act data-a=buy data-v="${p}" style="justify-content:center"><b>${p}</b></button>`).join('')}</div>
+<div class=sec>Become a Supporter</div><div class=list>${[['$0.99 a month',''],['$9.99 a year',''],['Partner: $24.99 a year','Gives extra to help it grow'],['Lifetime: $29.99','Pay once']].map(([p,n])=>`<button class=li data-a=buy data-v="${p}"><span class=price><b>${p}</b><span class=small>${n}</span></span></button>`).join('')}</div>
+<div class=sec>What Supporters get</div><p style="margin:4px 0"><b>More widget designs and fonts</b></p><div class=prev3><div style="font-family:ui-serif,Georgia,serif;font-size:13px"><b>John 15:4</b><br>Remain in Me, and I will remain in you.</div><div style="background:var(--pri);color:var(--onpri);border-color:var(--pri)"><b>John 15:4</b><br>Remain in Me, and I will remain in you.</div><div style="font-family:'Snell Roundhand','Segoe Script',cursive;font-size:14px;text-align:center">Remain in Me, and I will remain in you.</div></div>
+<p style="margin:12px 0 4px"><b>Picture styles for sharing verses</b></p><div class=prev3><div style="text-align:center;font-family:ui-serif,Georgia,serif">Remain in Me…<br><span class=small>John 15:4</span></div><div style="text-align:center;font-family:ui-serif,Georgia,serif;background:linear-gradient(160deg,var(--fill),var(--line))">Remain in Me…<br><span class=small>John 15:4</span></div><div style="text-align:center;font-family:ui-serif,Georgia,serif;background:repeating-linear-gradient(45deg,var(--bg) 0 6px,var(--fill) 6px 12px)">Remain in Me…<br><span class=small>John 15:4</span></div></div>
+<p class=small>Gray previews only. Everything else in the app stays free for everyone.</p><button class="btn ghost" data-a=stub data-v="In the app, this restores purchases made on your Apple account.">Restore purchases</button>`}};
+
+SCR.lock=()=>{const r=widgetRef(0);const c=carryOn();const now=new Date();const tm=now.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}).replace(/\s?[AP]M$/i,'');const dt=now.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+const di=c?(flags.diOpen?`<div class="di open" role=group aria-label="Dynamic Island, expanded"><div class=hd><span class=ai></span>${esc(c.r)}<button class=x data-a=diexp style="margin-left:auto" aria-label="Close expanded view">Close</button></div><div class=t>${esc(clip(widgetText(c.r),180))}</div><button class=lapill style="margin-top:0" data-a=lamed data-l="Island Meditate">Meditate</button> <button class=lapill style="margin-top:0" data-a=laopen data-l="Island Open">Open</button></div>`:`<button class=di data-a=diexp aria-label="Dynamic Island: ${esc(c.r)}. Tap to expand" data-l="Dynamic Island"><span class=dot></span><span>${esc(shortRef(c.r))}</span></button>`):'';
+return {full:1,body:`<div class="lock${c?' hasdi':''}">${di}<div class=date>${esc(dt)}</div><div class=clock>${esc(tm)}</div>
+<button class=lw data-a=lockwidget data-l="Lock screen widget"><div class=t>${esc(clip(widgetText(r),90))}</div><div class=r>${esc(r)}</div></button>
+${c?laHTML(c.r,c.until)+(S.pendingNotif?'':`<p class=lahint>Tap the black island at the top to open it, like a long press on iPhone.</p>`):''}
+${S.pendingNotif?`<button class=notif data-a=notif data-lp=1 data-l="Reminder notification"><span class=ai>R</span><span style="flex:1"><span class=h><span>REMAIN IN ME</span><span>now</span></span><span class=b><b>${esc(r)}</b><br>${esc(clip(widgetText(r),110))}</span></span></button><p class=small style="color:#fff;opacity:.8;margin:6px 0 0">Tap the reminder, or press and hold it</p><div id=lmenu></div>`:c?'':'<div style="margin-top:auto"></div>'}
+<button class=lockfoot data-a=unlock data-l="Open app">Tap here to open the app</button></div>`}};
+SCR.rverse=p=>({full:1,body:`<div class=top style="border:0"><button class=ib data-a=rclose aria-label=Close>${I.close}</button><span class=tt>Remain in Me</span><span></span></div><div class=fr style="padding-top:8px"><div class=grow></div><p class="verse lg">${esc(T(p.r))}</p><div class=refline><span class=ref>${esc(p.r)}</span>${vicons(p.r,false)}</div><div class=grow></div>
+<button class="btn pri huge" data-a=med data-r="${esc(p.r)}" data-o="${esc(p.o||'reminder')}" data-l="Meditate on this">Meditate on this <span class=sub>1–3 min</span></button>
+<button class="btn ghost" data-a=rclose>Open Today</button></div>`});
+
+/* tasks */
+const TASKS=[
+{id:'setup',text:"Set up the app as if you'd just downloaded it.",start(){S=DEF();nav=[{n:'fr-welcome'}]},check:()=>S.setup.done},
+{id:'purpose',q:{type:'text',text:'In one sentence, what is this app for?'}},
+{id:'add',text:'Add a verse that means a lot to you.',start(){S.setup.done=true;H.base={my:S.my.length};nav=[{n:'today'}]},check:()=>S.my.length>(H.base?H.base.my:0)},
+{id:'widgetq',q:{type:'choice',text:'Which verse will your lock screen show tomorrow?',options:['One of the verses I added','The app’s verse of the day','The same verse as today, every day','I’m not sure'],correct:0}},
+{id:'reminder',text:'A reminder just came in. Use it to spend a minute with the verse.',start(){S.setup.done=true;S.pendingNotif=true;nav=[{n:'lock'}]},check:()=>flags.medFromReminder},
+{id:'slow',q:{type:'scale',text:'Did that help you slow down?',low:'Not at all',high:'Very much'}},
+{id:'need',text:"You're feeling anxious. Find a verse for that.",start(){nav=[{n:'today'}]},check:()=>flags.verseFromNeed},
+{id:'weekly',text:'Choose one verse to stay with all week.',start(){H.base={wk:S.weekly?S.weekly.setAt:0};nav=[{n:'today'}]},check:()=>!!S.weekly&&S.weekly.setAt>(H.base?H.base.wk:0)},
+{id:'weekq',q:{type:'choice',text:'What happens after 7 days?',options:['A new verse arrives, and I can keep this one another week if I want','If I missed a day, I have to start the week again','It stays until I change it myself','I’m not sure'],correct:0}},
+{id:'support',text:'Optional: if you wanted to support this app, how would you?',optional:1,start(){nav=[{n:'today'}]},check:()=>flags.support},
+{id:'pushy',q:{type:'choice',text:'Did that feel pushy?',options:['No','A little','Yes'],skipIf:'support'}}];
+const taskNum=()=>TASKS.slice(0,H.ti+1).filter(t=>t.text).length;
+function startItem(){const it=TASKS[H.ti];flags={};if(!it){nav=[{n:'h-end'}];R();return}
+if(it.q){if(it.q.skipIf&&H.tasks.find(t=>t.id===it.q.skipIf&&t.status==='skipped')){H.ti++;return startItem()}nav=[{n:'h-q'}];log('question',{id:it.id});R();return}
+H.cur={id:it.id,t0:Date.now(),min:false};it.start();log('task-start',{id:it.id});R()}
+function endTask(status){const it=TASKS[H.ti];const rec={id:it.id,status,success:!!it.check(),ms:Date.now()-H.cur.t0};H.tasks.push(rec);log('task-end',{id:it.id,status,success:rec.success});H.cur=null;
+if(status==='skipped'){H.ti++;persistRemote();startItem();return}
+rateFor=rec;sheet(`<h3>${status==='stuck'?'Thanks, that helps a lot.':'Task done'}</h3><p>How easy was that?</p><div class=scale>${[1,2,3,4,5].map(i=>`<button data-a=hrate data-i=${i}>${i}</button>`).join('')}</div><div class=scl><span>Very hard</span><span>Very easy</span></div>`,true)}
+let checking=false;
+function checkTask(){if(!H||H.mode!=='tasks'||!H.cur||checking)return;const it=TASKS[H.ti];if(it&&it.check&&it.check()){checking=true;setTimeout(()=>{checking=false;if(H.cur&&TASKS[H.ti]===it&&$('#ov').hidden)endTask('done')},900)}}
+function hbarHTML(){if(!H||H.finished)return '';const n=cur().n;if(n.startsWith('h-'))return '';
+if(H.mode==='explore')return `<div class="hbar min"><span class=k>Explore mode</span><span><button class=lnk data-a=hcomment data-l="Tester comment">Comment</button><button class=lnk data-a=tools>Test tools</button></span></div>`;
+const it=TASKS[H.ti];if(!it||!it.text||!H.cur)return '';const total=TASKS.filter(t=>t.text).length;
+if(H.cur.min)return `<div class="hbar min"><span class=k>Task ${taskNum()} of ${total}</span><span><button class=lnk data-a=hcomment data-l="Tester comment">Comment</button><button class=lnk data-a=hmin>Show task</button></span></div>`;
+return `<div class=hbar><div style="display:flex;justify-content:space-between;align-items:center"><span class=k>Task ${taskNum()} of ${total}</span><span><button class=lnk data-a=hcomment data-l="Tester comment">Comment</button><button class=lnk data-a=hmin>Hide</button></span></div><div class=q>${esc(it.text)}</div><div class=b>${it.optional?'<button data-a=hskip>Skip</button>':''}<button data-a=hstuck>I'm stuck</button><button class=pri data-a=hdone>Done</button></div></div>`}
+function pack(){return {sid:H.sid,tester:H.tester||'',mode:H.mode,started:new Date(H.started).toISOString(),updated:new Date().toISOString(),finished:!!H.finished,screen:{w:innerWidth,h:innerHeight},device:/iPhone|iPad/.test(navigator.userAgent)?'iOS':/Android/.test(navigator.userAgent)?'Android':'Other',tasks:H.tasks,answers:H.answers,state:{verses:S.my.length,notes:S.notes.length,weekly:!!S.weekly,reminders:S.setup.reminders.length,notif:S.setup.notif,known:S.known.length},events:H.events}}
+function sheetPost(data){return fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)})}
+function persistRemote(){persistLocal();if(!H||(!dbRef&&!SHEET_URL))return;clearTimeout(autoT);autoT=0;const data=pack();wq=wq.then(()=>dbRef?dbRef.set(data):sheetPost(data)).then(()=>{H.saved=true;persistLocal()},e=>{H.saved=false;H.saveErr=(e&&e.code)||'net'})}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='hidden'||!H)return;if(SHEET_URL&&!dbRef&&navigator.sendBeacon){try{navigator.sendBeacon(SHEET_URL,new Blob([JSON.stringify(pack())],{type:'text/plain;charset=utf-8'}))}catch(e){}}else persistRemote()});
+
+const shortBack=l=>l.length>12?'Back':l;
+function backLabel(p){if(!p)return 'Back';const m={today:'Today',verses:'My verses',settings:'Settings',weekly:'Today','set-today':'Back',needs:'Needs',add:'Add verses',seasons:'Seasons',prompts:'Back',discover:'Discover',notes:'Notes',support:'Support',lookback:'Look back','set-widget':'Widget','fr-yours':'Setup',about:'About',pick:'Back',memorise:'Memorize',reader:'Chapter'};
+if(p.n==='verse')return p.seq?seqName(p.seq):(p.r||'Verse');if(p.n==='verses'&&p.f&&p.f!=='all')return seqName('my:'+p.f);if(p.n==='needs')return p.c?'By need':'Needs';if(p.n==='need'){if(p.f)return p.f;const n=needById(p.i);return n?n.name:'Verses'}if(p.n==='list'){const l=S.lists.find(x=>x.id===p.i);return l?l.name:'List'}if(p.n==='season'){const x=SEASONS.find(y=>y.id===p.i);return x?x.name:'Back'}if(p.n==='verses'&&p.f==='notes')return 'Notes';return m[p.n]||'Back'}
+/* render */
+const app=$('#view');
+function tabsHTML(){const rn=nav[0].n;const t=tabsOf[rn]||'today';return `<nav class=tabs>${[['today','Today',I.today],['verses','My Verses',I.verses],['settings','Settings',I.gear]].map(([k,n,ic])=>`<button data-a=tab data-s=${k} ${t===k?'aria-current=page':''}>${ic}${n}</button>`).join('')}</nav>`}
+function R(){const top=cur();if(top.n==='today'||top.n==='weekly')rollover();const f=SCR[top.n]||SCR.today;let o;try{o=f(top)}catch(e){console.error(e);o={t:'Error',tabs:1,body:'<p>Something went wrong on this screen.</p><button class=btn data-a=tab data-s=today>Back to Today</button>'}}
+const key=JSON.stringify(top);const sc=$('.scr');const keep=(key===lastKey||flags.keepScroll)&&sc?sc.scrollTop:0;flags.keepScroll=0;
+let h=hbarHTML();
+const al=addList();if(al&&['add','discover','needs','need','seasons','season','type','prompts'].includes(top.n))o.body=`<div class=addstrip><span>Adding to <b>“${esc(al.name)}”</b></span><button data-a=adddone data-l="Done adding to list">Done</button></div>`+o.body;
+if(o.full)h+=`<div class="scr full">${o.body}</div>`;
+else h+=(o.hideTop&&nav.length===1?'':`<div class=top>${nav.length>1?`<button class=bk data-a=back aria-label="Back to ${esc(backLabel(nav[nav.length-2]))}" data-l=Back>${I.back}<span>${esc(shortBack(backLabel(nav[nav.length-2])))}</span></button>`:'<span></span>'}<h1 class=tt ${o.large?'style="opacity:0"':''}>${esc(o.t||'')}</h1>${o.right||'<span></span>'}</div>`)+`<div class=scr>${o.body}</div>`;
+if(o.foot)h+=o.foot;
+if(o.tabs)h+=tabsHTML();
+app.innerHTML=h;const ns=$('.scr');if(ns)ns.scrollTop=keep;lastKey=key;
+if(o.large){const sc=$('.scr'),tt=$('.top .tt');if(sc&&tt){const f=()=>{tt.style.opacity=sc.scrollTop>50?1:0};sc.addEventListener('scroll',f);f()}}
+if(o.after)o.after();
+if(top.n==='med'&&M&&M.step===3)breathe();
+if(top.n==='discover')bindSwipe();
+persistLocal();checkTask();placeToast()}
+let bT=[];function repPaint(){const c=$('#bcount');if(c)c.textContent=M.rc>=3?'✓ Three times. Go on when you’re ready.':'Say it… '+(M.rc+1)+' of 3';document.querySelectorAll('.rdots i').forEach((x,i)=>x.classList.toggle('on',i<M.rc));const b=document.querySelector('[data-a=rsaid]');if(b)b.disabled=M.rc>=3}
+function breathe(){bT.forEach(clearTimeout);bT=[];const el=$('#breath');if(!el)return;const cyc=()=>{if(!$('#breath')||M.rc>=3){repPaint();return}el.classList.add('in');bT.push(setTimeout(()=>{el.classList.remove('in');bT.push(setTimeout(()=>{if(!$('#breath'))return;M.rc=Math.min(3,M.rc+1);repPaint();cyc()},3000))},3000))};repPaint();cyc()}
+function bindSwipe(){const el=$('#dcard');if(!el)return;let x0=null,dx=0;el.onpointerdown=e=>{x0=e.clientX;dx=0;el.setPointerCapture(e.pointerId)};el.onpointermove=e=>{if(x0===null)return;dx=e.clientX-x0;el.style.transform=`translateX(${dx}px) rotate(${dx/30}deg)`};el.onpointerup=()=>{if(x0===null)return;x0=null;el.style.transform='';if(Math.abs(dx)>80){log('swipe',{dir:dx>0?'keep':'skip'});disc(dx>0)}}}
+function disc(keep){const p=cur();const r=D.discover[p.i||0];const prev={i:p.i||0,k:p.k||0};if(keep)addVerse(r,'discover');p.i=(p.i||0)+1;p.k=(p.k||0)+(keep?1:0);R();if(!keep)toast('Skipped',()=>{p.i=prev.i;p.k=prev.k;R()})}
+
+/* actions */
+let addTo=null;const addList=()=>addTo&&S.lists.find(l=>l.id===addTo);
+function addVerse(r,via){const l=addList();let added=false;if(l&&!l.refs.includes(r)){l.refs.push(r);added=true}if(isSaved(r))return added;S.my.push({ref:r,at:Date.now(),via});return true}
+window.__dbg=()=>({my:S.my.map(m=>m.ref),lists:S.lists.map(l=>[l.name,l.refs.slice()]),screen:cur().n,addTo});
+let lastAddName=null;
+function afterAdd(){const l=addList();lastAddName=l?l.name:null;if(l){navChange();nav=[{n:'verses'},{n:'list',i:l.id}];log('screen');R()}else root('verses')}
+function startWeek(r,level){const prev=S.weekly;const pushed=!!(prev&&prev.ref!==r&&dayNum()>prev.start);if(pushed)pastWeek();S.weekly={ref:r,start:dayNum(),level,done:{},setAt:Date.now()};S.weeklyLevel=level;S.newWeek=false;S.pin=null;log('weekly-set',{level});root('today');toast('This is now your weekly verse',()=>{S.weekly=prev;if(pushed)S.pastWeeks.pop();R()})}
+function saveMedNote(){let any=false;const t=(M.note||'').trim();if(t&&!M.noted){const n={id:Date.now()+'',ref:M.ref,text:t,at:Date.now(),q:REFLECT[0]};S.notes.push(n);M.noted=true;M.savedNote=n;log('note',{via:'meditate'});any=true}
+const pr=(M.prayer||'').trim();if(pr&&!M.prayed){const n={id:Date.now()+1+'',ref:M.ref,text:pr,at:Date.now()+1,kind:'prayer'};S.notes.push(n);M.prayed=true;M.savedPrayer=n;log('note',{via:'meditate-prayer'});any=true}return any}
+function doCarry(r){const was=carryOn();S.carry={r,d:dayNum(),until:carryEnd()};log('carry',{r});R();toast((was&&was.r!==r?'Now carrying '+r+' instead, until ':'On your lock screen until ')+fmtClock(S.carry.until),()=>{flags.diOpen=false;go('lock')},'See it')}
+function openMed(r,origin){M={ref:r,origin,step:0,sel:[],note:'',rc:0};log('med-start',{origin});go('med')}
+function markStep(kind,r){if(!S.weekly)return;if(r&&r!==S.weekly.ref)return;const d=actDay||Math.min(wkDay(),7);const s=STEPS[S.weekly.level][d-1];if(!kind||s[0]===kind||(kind==='mem'&&s[0]==='say'))S.weekly.done[d]=true}
+function noteSheet(r,q){sheet(`<h3>${q?'Go deeper':'Add a note'}</h3><p class=small>${esc(r)}</p>${q?`<p style="font-size:18px;margin:4px 0 10px">${esc(q)}</p>`:''}<textarea id=nnote placeholder="${q?'Write your answer':'What do you want to remember?'}"></textarea><button class="btn pri" data-a=savenote data-r="${esc(r)}"${q?` data-q="${esc(q)}"`:''}>Save note</button>`);setTimeout(()=>{const t=$('#nnote');if(t)t.focus()},50)}
+const NOVELTY=/^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Ralph|Kathy|Grandma|Grandpa|Rocko|Shelley|Flo|Eddy|Reed|Sandy)\b/i;
+function voiceQ(v){const s=(v.name+' '+v.voiceURI);return /premium/i.test(s)?2:/enhanced|neural|natural|wavenet/i.test(s)?1:0}
+function phoneVoices(){if(!('speechSynthesis' in window))return [];return speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)&&!NOVELTY.test(v.name)).sort((a,b)=>voiceQ(b)-voiceQ(a)||(/en.US/i.test(b.lang)-/en.US/i.test(a.lang))||a.name.localeCompare(b.name))}
+function phoneVoice(){const vs=phoneVoices();return vs.find(v=>v.name===S.voiceName)||vs[0]||null}
+const vlabel=v=>v.name.replace(/\s*\((Premium|Enhanced)\)/i,'')+(voiceQ(v)===2?' · Premium':voiceQ(v)===1?' · Enhanced':'')+' ('+v.lang.replace('_','-')+')';
+function stopAudio(){try{if(audioEl){audioEl.pause();audioEl=null}if('speechSynthesis' in window)speechSynthesis.cancel()}catch(x){}}
+let speaking=null;
+function readAloud(r,sample){if(speaking===r&&!sample){stopAudio();speaking=null;hideToast();return}stopAudio();const done=()=>{if(speaking===r){speaking=null;hideToast()}};
+const clip=S.voice==='human'&&CLIPS[r];
+if(clip){audioEl=new Audio('audio/'+clip);audioEl.onended=done;audioEl.onerror=()=>{audioEl=null;phoneSpeak(r,done)};speaking=r;log('read-aloud',{v:'human'});audioEl.play().then(()=>toast('Reading aloud · Bob Souer',()=>{stopAudio();speaking=null},'Stop',60000),()=>{audioEl=null;phoneSpeak(r,done)});return}
+phoneSpeak(r,done)}
+function phoneSpeak(r,done){try{if(!('speechSynthesis' in window))throw 0;const u=new SpeechSynthesisUtterance(spokenRef(r)+'. '+T(r));const v=phoneVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.rate=.92;u.onend=done;speechSynthesis.speak(u);speaking=r;log('read-aloud',{v:'phone',q:v?voiceQ(v):-1});toast('Reading aloud'+(v?' · '+v.name.replace(/\s*\(.*\)/,''):''),()=>{stopAudio();speaking=null},'Stop',60000)}catch(x){toast('Read aloud isn’t available in this browser')}}
+if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{if(cur().n==='set-voice')R()};
+const A={
+go:e=>{const d=e.dataset;const p={};if(d.r)p.r=d.r;if(d.q)p.seq=d.q;if(d.m)p.m=d.m;if(d.c)p.c=d.c;if(d.i)p.i=d.i;if(d.f)p.f=d.f;if(d.pr)p.pr=d.pr;if(d.from==='need'&&H&&H.cur)flags.verseFromNeed=true;if(d.s==='fr-verse'||d.s==='fr-yours'||d.s==='fr-reminders'||d.s==='fr-widget'){if(cur().n.startsWith('fr-')||cur().n==='med-done')return rep(d.s,p)}go(d.s,p)},
+back:()=>back(),root:e=>root(e.dataset.s),tab:e=>root(e.dataset.s),closeov:()=>closeOv(),
+carry:e=>{const r=e.dataset.r;closeOv();if(S.carrySeen){doCarry(r);return}const until=carryEnd();sheet(`<h3>Carry it with you today</h3><div class=lamock>${laHTML(r,until,1)}</div><p>Your verse stays on your lock screen, and at the top of your screen, until <b>${esc(fmtClock(until))}</b>. Glance at it whenever you pick up your phone.</p><p class=small>To remove it sooner, swipe it away on your lock screen, or tap Remove in the app. Tomorrow you can carry it again.</p><button class="btn pri" data-a=carrygo data-r="${esc(r)}" data-l="Carry it (first time)">Carry it with me today</button><button class="btn ghost" data-a=closeov>Not now</button>`)},
+carrygo:e=>{S.carrySeen=true;closeOv();doCarry(e.dataset.r)},
+carrystop:e=>{const prev=S.carry;S.carry=null;closeOv();log('carry-stop');R();toast('Removed from your lock screen',()=>{S.carry=prev})},
+carrysee:()=>{closeOv();flags.diOpen=false;go('lock')},
+diexp:()=>{flags.diOpen=!flags.diOpen;log('island',{open:flags.diOpen});R()},
+laopen:()=>{const c=carryOn();if(!c)return root('today');S.pendingNotif=false;flags.diOpen=false;log('la-open');nav=[{n:'today'},{n:'verse',r:c.r,o:'carry'}];R()},
+lawk:()=>{const c=carryOn();if(!c||!S.weekly)return root('today');S.pendingNotif=false;flags.diOpen=false;log('la-wk');nav=[{n:'today'}];A.wstep({dataset:{}})},
+lamed:()=>{const c=carryOn();if(!c)return root('today');S.pendingNotif=false;flags.diOpen=false;log('la-med');nav=[{n:'today'}];openMed(c.r,'carry')},
+mhints:()=>{M.hints=!M.hints;log('med-hints',{open:M.hints});flags.keepScroll=1;R()},
+hcomment:()=>{const scr=cur().n;sheet(`<h3>Comment on this screen</h3><p class=small>What are you thinking or feeling here? Anything confusing, helpful or missing. It's saved with your test.</p><textarea id=hctext placeholder="Type, or tap the microphone on your keyboard"></textarea><button class="btn pri" data-a=hcsave data-v="${esc(scr)}">Save comment</button><button class="btn ghost" data-a=closeov>Cancel</button>`);setTimeout(()=>{const t=$('#hctext');if(t)t.focus()},50)},
+hcsave:e=>{const t=(($('#hctext')||{}).value||'').trim();closeOv();if(!t||!H)return;H.answers.comments=H.answers.comments||[];H.answers.comments.push({screen:e.dataset.v,at:new Date().toISOString(),text:t});log('comment');persistRemote();toast('Thanks, your comment is saved')},
+godeeper:e=>{const r=e.dataset.r;const t=isWk(r)?Math.min(Math.max(wkDay(),1),7)-1:-1;const order=t>=0?[t,...DEEPER.map((_,i)=>i).filter(i=>i!==t)]:DEEPER.map((_,i)=>i);log('deeper-open');sheet(`<h3>Go deeper with this verse</h3><p class=small>Pick one. Your answer is saved as a note on ${esc(r)}.</p>${order.map(i=>`<button class=rowlink data-a=deeperq data-r="${esc(r)}" data-i=${i} data-l="Go deeper question ${i+1}"><span style="font-weight:500">${i===t?'<span class=rec style="display:table;margin:0 0 6px">Suggested for today</span>':''}${esc(DEEPER[i])}</span><span class=chev>${I.chev}</span></button>`).join('')}<button class="btn ghost" data-a=closeov>Close</button>`,0)},
+deeperq:e=>{const r=e.dataset.r,q=DEEPER[+e.dataset.i];log('deeper-pick',{i:+e.dataset.i});closeOv();noteSheet(r,q)},
+undo:()=>{const f=undoFn;$('#toast').hidden=true;undoFn=null;if(f){log('undo');f();R()}},
+share:e=>{sheet(`<h3>Share</h3><div class=card style="text-align:center"><p class=verse>${esc(TD(e.dataset.r))}</p><p class=ref>${esc(e.dataset.r)}</p><p class=small>Remain in Me</p></div><p class=small>In the app, this opens your phone's share options with this picture.</p>${whyLink('share')}<button class="btn pri" data-a=closeov>OK</button>`)},
+speak:e=>readAloud(e.dataset.r),
+vsample:e=>{const d=e.dataset;if(d.v==='human'){S.voice='human'}else{S.voice='phone';S.voiceName=d.n||null}R();readAloud('Psalm 23:1',true)},
+voicepick:e=>{const d=e.dataset;S.voice=d.v;if(d.n)S.voiceName=d.n;R()},
+rchap:e=>{const p=cur();const sp=splitRef(p.r.replace(/ \(your text\)$/,''));const n=chapStep(p.cb||sp.b,p.cc||sp.c,+e.dataset.d);if(!n)return;log('chapter',{d:+e.dataset.d});rep('reader',{r:p.r,cb:n[0],cc:n[1],moved:true})},
+rhome:()=>{const p=cur();rep('reader',{r:p.r})},
+vstep:e=>{const p=cur();const refs=p.order||seqRefs(p.seq);const i=refs.indexOf(p.r)+ +e.dataset.d;if(i>=refs.length){back();return}if(i<0)return;stopAudio();rep('verse',{r:refs[i],seq:p.seq,order:p.order})},
+vhide:()=>{const p=cur();p.hide=!p.hide;p.rev=[];log('hide',{on:p.hide});R()},
+vreveal:e=>{const p=cur();p.rev=(p.rev||[]).concat(+e.dataset.i);R()},
+vfilter:e=>{const p=cur();p.f=e.dataset.v;R()},
+vgo:e=>{const q=e.dataset.q;let refs=seqRefs(q).slice();if(e.dataset.sh){for(let i=refs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[refs[i],refs[j]]=[refs[j],refs[i]]}}if(!refs.length)return;log('go-through',{shuffle:!!e.dataset.sh,n:refs.length});go('verse',{r:refs[0],seq:q,order:e.dataset.sh?refs:undefined})},
+more:e=>{const r=e.dataset.r;sheet(`<h3>${esc(r)}</h3><button class=btn data-a=addnote data-r="${esc(r)}">Add a note</button>${S.lists.length?`<button class=btn data-a=tolist data-r="${esc(r)}">Add to a list</button>`:''}${isWk(r)?'':`<button class=btn data-a=wk data-r="${esc(r)}">Make it my weekly verse</button>`}${!S.weekly&&widgetRef(0)!==r?`<button class=btn data-a=pintoday data-r="${esc(r)}">Make it today’s verse</button>`:''}${carryMenu(r)}<button class=btn data-a=copy data-r="${esc(r)}">Copy text</button>${isPassage(r)?`<button class=btn data-a=wvpick data-r="${esc(r)}">Choose the verse for your widget</button>`:''}${isSaved(r)?`<button class=btn data-a=unsave data-r="${esc(r)}">Remove from My verses</button>`:''}<button class="btn ghost" data-a=closeov>Cancel</button>`)},
+copy:e=>{const r=e.dataset.r;closeOv();const txt=`${T(r)} (${r}, BSB)`;(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Copied'),()=>toast('Copy isn’t available here'))},
+bsb:()=>sheet(`<h3>Berean Standard Bible (BSB)</h3><p>A modern, accurate and readable translation. It has been dedicated to the public domain, so it's free for everyone to use and share.</p><p class=small>Remain in Me also offers the King James Version and the World English Bible.</p><button class="btn pri" data-a=closeov>OK</button>`),
+save:e=>{const r=e.dataset.r;if(isSaved(r)){const i=S.my.findIndex(m=>m.ref===r);const it=S.my.splice(i,1)[0];R();toast('Removed from My verses',()=>{S.my.splice(i,0,it)});return}addVerse(r,'save');log('save');if(S.lists.length){sheet(`<h3>Saved to My verses</h3><p>Also add it to a list?</p><div class=pills>${S.lists.map(l=>`<button class="pill${l.refs.includes(r)?' on':''}" data-a=listtoggle data-i=${l.id} data-r="${esc(r)}">${esc(l.name)}</button>`).join('')}</div><button class="btn pri" data-a=closeov>Done</button>`);R();return}R();toast('Saved to My verses')},
+unsave:e=>{closeOv();A.save(e)},
+listtoggle:e=>{const l=S.lists.find(x=>x.id===e.dataset.i),r=e.dataset.r;const i=l.refs.indexOf(r);if(i>=0)l.refs.splice(i,1);else l.refs.push(r);const on=e.classList.toggle('on');const ck=e.querySelector('.ck');if(ck)ck.textContent=on?'✓':'';persistLocal()},
+tolist:e=>{const r=e.dataset.r;sheet(`<h3>Add to a list</h3><div class=pills>${S.lists.map(l=>`<button class="pill${l.refs.includes(r)?' on':''}" data-a=listtoggle data-i=${l.id} data-r="${esc(r)}">${esc(l.name)}</button>`).join('')}</div><button class="btn pri" data-a=closeov>Done</button>`)},
+wk:e=>{const r=e.dataset.r;closeOv();if(isWk(r))return root('today');if(!S.weeklyLevel){wkSheet(r,'steady','start');return}startWeek(r,S.weeklyLevel)},
+wkpick:e=>{const d=e.dataset;wkSheet(d.r,d.v,d.m)},
+wkgo:e=>{const d=e.dataset;closeOv();if(d.m==='change'){S.weekly.level=d.v;S.weeklyLevel=d.v;R();toast('Level changed to '+LEVELS.find(l=>l[0]===d.v)[1]);return}startWeek(d.r,d.v)},
+wlevel:()=>wkSheet(null,S.weekly.level,'change'),
+why:e=>{const k=(e&&e.dataset&&e.dataset.k)||'weekly';const w=WHYS[k];log('why',{key:k});sheet(`<h3>${esc(w.t)}</h3><p>${esc(w.s)}</p>${whyVerse(k)}<button class="btn pri" data-a=closeov>OK</button>`)},
+wstep:e=>{const d=+(e.dataset.d||Math.min(wkDay(),7));actDay=d;const s=STEPS[S.weekly.level][d-1],r=S.weekly.ref;log('wstep',{d,today:d===Math.min(wkDay(),7)});if(s[0]==='ctx'){go('reader',{r})}else if(s[0]==='med')openMed(r,'weekly');else if(s[0]==='pray')go('pray',{r});else if(s[0]==='mem')go('memorise',{r,st:2});else if(s[0]==='say')go('memorise',{r,st:3});else if(s[0]==='look')go('lookback',{r});else{markStep();actDay=null;R();toast(d===Math.min(wkDay(),7)?'Done for today':'Day '+d+' done')}},
+deeper:()=>{const d=Math.min(wkDay(),7);sheet(`<h3>Go deeper</h3><p style="font-size:18px">${esc(DEEPER[d-1])}</p><button class=btn data-a=addnote data-r="${esc(S.weekly.ref)}">Write a note</button><button class="btn pri" data-a=closeov>OK</button>`)},
+stay:()=>{const prev=JSON.parse(JSON.stringify(S.weekly));S.weekly.start=dayNum();S.weekly.done={};S.weekly.setAt=Date.now();R();toast('Staying with this verse another week',()=>{S.weekly=prev})},
+keepprev:()=>{if(S.prevWeekly){S.weekly.ref=S.prevWeekly}S.newWeek=false;R();toast('Keeping last week’s verse')},
+dismissnew:()=>{S.newWeek=false;R()},
+praydone:e=>{const r=e.dataset.r;const t=($('#pnote')||{}).value||'';if(t.trim()){S.notes.push({id:Date.now()+'',ref:r,text:t.trim(),at:Date.now(),kind:'prayer'});log('note',{via:'pray'})}markStep('pray',r);rep('pray',{r,done:1})},
+wvpick:e=>{const r=e.dataset.r;const s=splitRef(r);const cur=wVerse(r);const vs=[];for(let v=s.v1;v<=s.v2;v++)vs.push(v);sheet(`<h3>Choose the verse for your widget</h3><p class=small>The lock screen has room for one verse. The large home screen widget shows the whole passage.</p>${vs.map(v=>`<button class="opt${v===cur?' on':''}" data-a=wvset data-r="${esc(r)}" data-v=${v} aria-pressed="${v===cur}">${v===cur?'✓ ':''}Verse ${v}<span style="display:block;font-weight:400;font-size:14px;opacity:.85;font-family:ui-serif,Georgia,serif">${esc(lead(verseText(r,v)||'Loading…'))}</span></button>`).join('')}`,false,`<button class="btn ghost" data-a=closeov>Cancel</button>`)},
+wvset:e=>{const r=e.dataset.r,v=+e.dataset.v;S.wv=S.wv||{};S.wv[r]=v;log('widget-verse',{v});closeOv();R();toast('Your widget will show verse '+v)},
+mverse:e=>{const p=cur();p.v=e.dataset.v?+e.dataset.v:undefined;p.rev=[];log('mem-verse',{v:p.v||'all'});R()},
+pintoday:e=>{const r=e.dataset.r;closeOv();const prev=S.pin;S.pin={d:dayNum(),r};log('pin-today');R();toast('This is today’s verse, on Today and your widget. Tomorrow a new one comes.',()=>{S.pin=prev})},
+adddone:()=>{if(addList())afterAdd();else back()},
+rdone:e=>{const r=e.dataset.r;if(isWk(r))markStep('ctx',r);log('reader-done');back()},
+notesheet:e=>{const r=e.dataset.r;const ns=notesFor(r);sheet(`<h3>Your notes and prayers</h3><p class=small>${esc(r)}</p>${ns.map(noteHTML).join('')}`,false,`<button class=btn data-a=addnote data-r="${esc(r)}">Add a note</button><button class="btn pri" data-a=closeov>Close</button>`)},
+lbsave:e=>{const t=($('#lbnote')||{}).value||'';if(!t.trim())return;S.notes.push({id:Date.now()+'',ref:e.dataset.r,text:t.trim(),at:Date.now(),q:LOOKQ});log('note',{via:'lookback'});R();toast('Saved with the verse')},
+prayadd:e=>{const r=e.dataset.r;const t=($('#pnote')||{}).value||'';if(!t.trim())return;S.notes.push({id:Date.now()+'',ref:r,text:t.trim(),at:Date.now(),kind:'prayer'});log('note',{via:'pray-add'});R()},
+wkopen:()=>{const p=cur();const t=$('.wktoggle'),y=t?t.getBoundingClientRect().top:0;p.wo=!p.wo;log('week-toggle',{open:p.wo});flags.keepScroll=1;R();const n=$('.wktoggle'),sc=$('.scr');if(t&&n&&sc)sc.scrollTop+=n.getBoundingClientRect().top-y},
+wend:()=>{closeOv();const prev=S.weekly;if(!prev)return;if(dayNum()>prev.start)pastWeek();S.weekly=null;S.pin=null;log('weekly-end');R();toast('Back to a new verse each day',()=>{S.weekly=prev;if(S.pastWeeks.length&&S.pastWeeks[S.pastWeeks.length-1].ref===prev.ref)S.pastWeeks.pop()})},
+rhythm:e=>{const v=e.dataset.v;if(v==='daily'&&S.weekly)A.wend();else if(v==='weekly'&&S.weekly)return;else if(v==='weekly'&&!S.weekly)wkSheet(widgetRef(0),S.weeklyLevel||'steady','start')},
+lookdone:e=>{const v=e.dataset.v;markStep('look');if(v==='stay'){S.weekly.start=dayNum();S.weekly.done={};S.weekly.setAt=Date.now();root('today');toast('Staying with this verse another week')}else if(v==='next'){S.weekly.start=dayNum()-7;rollover();root('today')}else go('pick',{m:'next'})},
+wmenu:()=>sheet(`<h3>Weekly verse</h3><button class=btn data-a=wlevel>Change level</button><button class=btn data-a=pickw>Choose a different verse</button><button class=btn data-a=why>Why a weekly verse?</button><button class="btn ghost" data-a=closeov>Cancel</button>`),
+pickw:()=>{closeOv();go('pick',{m:'change'})},
+pickv:e=>{const r=e.dataset.r;startWeek(r,(S.weekly&&S.weekly.level)||S.weeklyLevel||'steady')},
+mjump:e=>{const p=cur();A.mstage({dataset:{d:String(+e.dataset.v-(p.st??1))}})},
+med:e=>openMed(e.dataset.r,e.dataset.o),
+mnext:()=>{bT.forEach(clearTimeout);M.step=Math.min(M.step+1,MSTEPS.length-1);log('med-step',{step:M.step});R()},
+mprev:()=>{bT.forEach(clearTimeout);if(M.step>0)M.step--;log('med-back',{step:M.step});R()},
+msteps:()=>sheet(`<h3>Meditate</h3><p class=small>Tap a step to go to it.</p><div class=list>${MSTEPS.map((n,i)=>`<button class=li data-a=mjumpstep data-i=${i} ${i===M.step?'aria-current=step':''}><span class=ref>${i<M.step?'✓ ':i===M.step?'● ':''}${i+1}. ${esc(n)}</span>${i===M.step?'<span class=small style="margin-left:8px">You are here</span>':''}</button>`).join('')}</div>`,false,`<button class="btn pri" data-a=closeov>Close</button>`),
+mjumpstep:e=>{closeOv();bT.forEach(clearTimeout);M.step=+e.dataset.i;log('med-jump',{step:M.step});R()},
+mw:()=>{},
+repmode:e=>{M.repWhole=e.dataset.v==='1';log('repeat-mode',{whole:M.repWhole});R()},
+rsaid:()=>{bT.forEach(clearTimeout);M.rc=Math.min(3,(M.rc||0)+1);log('repeat-said',{n:M.rc});const el=$('#breath');if(el)el.classList.remove('in');repPaint();if(M.rc<3)bT.push(setTimeout(breathe,600))},
+mfinish:()=>{bT.forEach(clearTimeout);saveMedNote();S.medDone=true;log('med-done',{origin:M.origin});if(M.origin==='reminder'&&H&&H.cur)flags.medFromReminder=true;markStep('med',M.ref);rep('med-done')},
+mclose:()=>{log('med-quit',{step:M.step});bT.forEach(clearTimeout);const had=saveMedNote();back();if(had)toast('What you wrote is saved with the verse')},
+mexit:()=>{if(M.origin==='fr'){root('fr-verse');return}if(M.origin==='reminder'){root('today');return}back()},
+mreveal:e=>{const p=cur();p.rev=(p.rev||[]).concat(+e.dataset.i);R()},
+mstage:e=>{const p=cur();p.st=Math.max(0,Math.min(3,(p.st??1)+ +e.dataset.d));p.rev=[];if(p.st>=2&&S.weekly&&S.weekly.ref===p.r)markStep('mem');R()},
+known:e=>{const r=e.dataset.r;if(!S.known.includes(r))S.known.push(r);if(S.weekly&&S.weekly.ref===r)markStep('mem');if(!isSaved(r))addVerse(r,'memorise');log('known');R();const sc=$('.scr');if(sc)sc.scrollTop=sc.scrollHeight},
+addnote:e=>noteSheet(e.dataset.r),
+savenote:e=>{const t=$('#nnote').value.trim();if(!t){closeOv();return}const n={id:Date.now()+'',ref:e.dataset.r,text:t,at:Date.now()};if(e.dataset.q)n.q=e.dataset.q;S.notes.push(n);log('note',{via:e.dataset.q?'deeper':'verse'});closeOv();R();toast('Note saved',()=>{S.notes=S.notes.filter(x=>x!==n)})},
+disc:e=>disc(e.dataset.v==='1'),
+discend:()=>{hideToast();const p=cur();p.end=true;R()},
+discdone:e=>{if(e.dataset.c==='fr')root('fr-yours');else afterAdd()},
+addall:e=>{const s=SEASONS.find(x=>x.id===e.dataset.i);const l=addList();const before=l?l.refs.slice():null;const myLen=S.my.length;const added=s.refs.filter(r=>addVerse(r,'season'));R();toast(added.length+' verses added'+(l?' to “'+l.name+'”':''),()=>{S.my=S.my.slice(0,myLen);if(l)l.refs=before})},
+addone:e=>{const r=e.dataset.r;const l=addList();if(l){if(l.refs.includes(r))l.refs.splice(l.refs.indexOf(r),1);else addVerse(r,'season')}else if(isSaved(r)){S.my=S.my.filter(m=>m.ref!==r)}else addVerse(r,'season');R()},
+frseasonsdone:()=>{nav=[{n:'fr-yours'}];R()},
+typemode:e=>{const p=cur();p.paste=e.dataset.v==='1';R()},
+typeadd:e=>{const refs=JSON.parse($('#tadd').dataset.refs||'[]');let n=0;refs.forEach(r=>{if(addVerse(r,'type'))n++});log('typed',{added:n,errors:+($('#tadd').dataset.errs||0)});if(e.dataset.c==='fr'){root('fr-yours');toast(n+' verse'+(n===1?'':'s')+' added')}else{afterAdd();toast(n+' verse'+(n===1?'':'s')+' added'+(lastAddName?' to “'+lastAddName+'”':''),()=>{S.my=S.my.filter(m=>!refs.includes(m.ref))})}},
+pasteadd:e=>{const ref=$('#pref').value.trim(),t=$('#ptext').value.trim();if(!ref||!t){toast('Add a reference and the verse text');return}const key=ref+' (your text)';S.custom[key]=t;addVerse(key,'paste');log('pasted');if(e.dataset.c==='fr')root('fr-yours');else afterAdd();toast('Verse added')},
+newlist:()=>{sheet(`<h3>New list</h3><p class=small>For example: For my family, a sermon series, verses to learn.</p><input type=text id=lname placeholder="List name" autocomplete=off><button class="btn pri" data-a=mklist>Create list</button>`);setTimeout(()=>{const t=$('#lname');if(t)t.focus()},50)},
+mklist:()=>{const n=$('#lname').value.trim();if(!n)return;const l={id:'l'+Date.now(),name:n,refs:[]};S.lists.push(l);closeOv();log('list-new');go('list',{i:l.id});A.listaddmenu({dataset:{i:l.id}})},
+listaddmenu:e=>{const l=S.lists.find(x=>x.id===e.dataset.i);sheet(`<h3>Add verses to “${esc(l.name)}”</h3><button class=rowlink data-a=listadd data-i=${l.id} ${S.my.length?'':'disabled'}><span>From My verses<span class=d>${S.my.length?'Tick the ones you already have':'You haven’t saved any verses yet'}</span></span><span class=chev>${I.chev}</span></button><button class=rowlink data-a=listfind data-i=${l.id}><span>Find new verses<span class=d>Discover, by need, by season, or type them in</span></span><span class=chev>${I.chev}</span></button>`,false,`<button class="btn ghost" data-a=closeov>Not now</button>`)},
+listfind:e=>{closeOv();addTo=e.dataset.i;log('list-find');navChange();nav.push({n:'add'});log('screen');R()},
+listadd:e=>{const l=S.lists.find(x=>x.id===e.dataset.i);sheet(`<h3>Add to ${esc(l.name)}</h3><p class=small>Tap to add or remove.</p>${S.my.length?`<div class=list>${S.my.slice().reverse().map(m=>{const on=l.refs.includes(m.ref);return `<button class="li${on?' on':''}" data-a=listtoggle data-i=${l.id} data-r="${esc(m.ref)}" aria-pressed="${on}"><span class=ck>${on?'✓':''}</span><span class=ref>${esc(m.ref)}</span><span class=p>${esc(T(m.ref))}</span></button>`}).join('')}</div>`:'<p>Add some verses to My verses first.</p>'}`,false,`<button class="btn pri" data-a=closeovr>Done</button>`)},
+closeovr:()=>{closeOv();R()},
+listwidget:e=>{S.widgetList=S.widgetList===e.dataset.i?null:e.dataset.i;S.pin=null;R();toast('Today’s verse now comes from '+srcName())},
+listdel:e=>{const i=S.lists.findIndex(x=>x.id===e.dataset.i);const l=S.lists.splice(i,1)[0];if(S.widgetList===l.id)S.widgetList=null;back();toast('List deleted',()=>{S.lists.splice(i,0,l)})},
+wlist:e=>{S.widgetList=e.dataset.i||null;S.pin=null;log('source',{v:S.widgetList||'my'});R();toast('Today’s verse now comes from '+srcName())},
+bible:e=>{S.setup.bible=e.dataset.v;if(cur().n==='fr-bible')back();else R()},
+rtime:e=>{const v=e.dataset.v,a=S.setup.reminders;const i=a.indexOf(v);if(i>=0)a.splice(i,1);else if(a.length<3){a.push(v);a.sort()}else toast('Up to 3 a day');R()},
+rcustom:()=>{const v=$('#ctime').value;const a=S.setup.reminders;if(!v)return;if(a.includes(v))return;if(a.length>=3){toast('Up to 3 a day');return}a.push(v);a.sort();R()},
+radd:e=>{A.rtime(e)},
+radd2:()=>{const a=S.setup.reminders;if(a.length>=3)return;const opts=['08:00','12:00','18:00','21:00','07:00','13:00'];const v=opts.find(t=>!a.includes(t));a.push(v);a.sort();R();const i=a.indexOf(v);const el=document.querySelector(`.remt[data-idx="${i}"]`);if(el){el.focus();try{el.showPicker&&el.showPicker()}catch(x){}}},
+rdel:e=>{const v=e.dataset.v,a=S.setup.reminders;const i=a.indexOf(v);a.splice(i,1);R();toast('Reminder removed',()=>{a.splice(i,0,v)})},
+remindme:()=>dialog('“Remain in Me” Would Like to Send You Notifications','Notifications may include alerts, sounds and icon badges. These can be configured in Settings.',[['Don’t Allow','perm','denied'],['Allow','perm','allowed']]),
+perm:e=>{S.setup.notif=e.dataset.x;log('notif',{v:e.dataset.x});closeOv();if(cur().n==='fr-reminders')rep('fr-widget');else R()},
+notifon:()=>A.remindme(),
+testrem:()=>{S.pendingNotif=true;go('lock')},
+wtab:e=>{const p=cur();p.w=e.dataset.v;R()},
+wos:e=>{const p=cur();p.os=e.dataset.v;log('widget-os',{v:p.os});R()},
+frback:()=>{const i=FRORDER.indexOf(cur().n);if(i>0)rep(FRORDER[i-1]);else back()},
+frdone:()=>{S.setup.done=true;log('setup-done');root('today')},
+lockwidget:()=>{const r=widgetRef(0);S.pendingNotif=false;nav=[{n:'today'},{n:'verse',r}];log('screen');R()},
+notif:()=>{if(lpFired){lpFired=false;return}const r=widgetRef(0);S.pendingNotif=false;log('notif-open');nav=[{n:'today'},{n:'verse',r,o:'reminder'}];R()},
+lmed:()=>{const r=widgetRef(0);S.pendingNotif=false;log('notif-menu',{v:'meditate'});nav=[{n:'today'}];openMed(r,'reminder')},
+lsave:()=>{const r=widgetRef(0);addVerse(r,'notif');S.pendingNotif=false;log('notif-menu',{v:'save'});R();toast('Saved to My verses')},
+lcancel:()=>{const m=$('#lmenu');if(m)m.innerHTML=''},
+unlock:()=>{S.pendingNotif=false;root('today')},
+rclose:()=>root('today'),
+buy:e=>dialog('Test version','No money is taken here. In the app, Apple’s payment sheet opens for '+e.dataset.v+'.',[['OK','closeov']]),
+stub:e=>{toast(e.dataset.v)},
+hbegin:e=>{const nm=($('#tname')||{}).value||'';H={sid:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),tester:nm.trim().slice(0,40),mode:e.dataset.m,started:Date.now(),ti:0,tasks:[],answers:{},events:[],finished:false,cur:null};S=DEF();dbRef=window.__db?window.__db.doc('sessions/'+H.sid):null;log('begin',{mode:H.mode});persistRemote();if(H.mode==='tasks'){nav=[{n:'h-intro'}];R()}else root('fr-welcome')},
+hnext:()=>startItem(),
+hmin:()=>{H.cur.min=!H.cur.min;R()},
+hdone:()=>endTask(TASKS[H.ti].check()?'done':'said-done'),
+hstuck:()=>endTask('stuck'),
+hskip:()=>endTask('skipped'),
+hrate:e=>{if(rateFor){rateFor.ease=+e.dataset.i}rateFor=null;closeOv();H.ti++;persistRemote();startItem()},
+hpick:e=>{const it=TASKS[H.ti];H.answers[it.id]=+e.dataset.i;R()},
+hans:()=>{const it=TASKS[H.ti];if(it.q.type==='text')H.answers[it.id]=($('#qtext')||{}).value||'';if(it.q.type==='choice'&&it.q.correct!=null&&H.answers[it.id]!=null)H.answers[it.id+'_correct']=H.answers[it.id]===it.q.correct;log('answer',{id:it.id});H.ti++;persistRemote();startItem()},
+hend:e=>{const a=H.answers;const k=e.dataset.k;a.confusing=$('#e1').value;a.liked=$('#e2').value;a.missing=$('#e3').value;a[k]=e.dataset.v;R()},
+hfinish:()=>{const a=H.answers;a.confusing=$('#e1').value;a.liked=$('#e2').value;a.missing=$('#e3').value;H.finished=true;log('finish');persistRemote();root('h-thanks');wq.then(()=>{if(cur().n==='h-thanks')R()})},
+hcopy:()=>{const txt=JSON.stringify(pack());(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{$('#hcopied').textContent='Copied. Now paste it into WhatsApp or an email.'},()=>{$('#hcopied').textContent='Copying isn’t available here.'})},
+hexplore:()=>{H.mode='explore';H.finished=false;H.cur=null;root(S.setup.done?'today':'fr-welcome')},
+tools:()=>sheet(`<h3>Test tools</h3><button class=btn data-a=hcomment>Comment on this screen</button><button class=btn data-a=tl data-v=lock>Show the lock screen with a reminder</button><button class=btn data-a=tl data-v=day>Pretend a day has passed</button><button class=btn data-a=tl data-v=week>Pretend a week has passed</button><button class=btn data-a=tl data-v=fr>Start setup again</button><button class=btn data-a=tl data-v=reset>Clear everything</button><button class=btn data-a=tl data-v=tasks>Switch to the task test</button><button class="btn pri" data-a=tl data-v=finish>Finish and answer questions</button>`),
+tl:e=>{const v=e.dataset.v;closeOv();log('tool',{v});if(v==='lock'){S.setup.done=true;S.pendingNotif=true;root('lock')}else if(v==='day'){S.dayOffset++;R();toast('It’s now the next day')}else if(v==='week'){S.dayOffset+=7;R();toast('A week has passed')}else if(v==='fr'){S.setup.done=false;root('fr-welcome')}else if(v==='reset'){S=DEF();root('fr-welcome')}else if(v==='tasks'){H.mode='tasks';H.ti=0;nav=[{n:'h-intro'}];R()}else if(v==='finish'){root('h-end')}}
+};
+let lpFired=false,lpT=0;
+const phone=$('#phone');
+phone.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-lp]');if(!el)return;lpFired=false;clearTimeout(lpT);lpT=setTimeout(()=>{lpFired=true;log('longpress');const m=$('#lmenu');if(m)m.innerHTML='<div class=lmenu><button data-a=lmed>Meditate now</button><button data-a=lsave>Save</button><button data-a=lcancel>Cancel</button></div>'},550)});
+['pointerup','pointercancel','pointerleave'].forEach(t=>phone.addEventListener(t,()=>clearTimeout(lpT)));
+phone.addEventListener('contextmenu',e=>{if(e.target.closest('[data-lp]'))e.preventDefault()});
+phone.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el){if(!e.target.closest('button,a,input,textarea,select,label'))log('dead',{el:e.target.tagName.toLowerCase(),txt:(e.target.textContent||'').trim().replace(/\s+/g,' ').slice(0,24)});return}
+if(el.disabled)return;const a=el.dataset.a;log('tap',{a,l:(el.dataset.l||el.textContent||'').trim().replace(/\s+/g,' ').slice(0,40)});const f=A[a];if(f){try{f(el)}catch(x){console.error(x)}}});
+phone.addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classList.contains('remt')){const a=S.setup.reminders;const i=+t.dataset.idx;if(!t.value)return;if(a.includes(t.value)&&a[i]!==t.value){toast('You already have that time');R();return}a[i]=t.value;a.sort();log('rem-time');R()}});
+phone.addEventListener('input',e=>{if(e.target.id==='mnote'&&M)M.note=e.target.value;if(e.target.id==='mprayer'&&M)M.prayer=e.target.value;if(e.target.id==='tin')typePreview(e.target.value);if(e.target.id==='nsearch')$('#nlist').innerHTML=notesList(e.target.value)});
+let tpT=0;
+function typePreview(v){clearTimeout(tpT);tpT=setTimeout(()=>{const box=$('#tprev'),btn=$('#tadd');if(!box)return;if(!BIBLE){box.innerHTML='<p class=small>Loading the Bible…</p>';loadBible().then(()=>typePreview($('#tin')?$('#tin').value:''),()=>{box.innerHTML='<p class=small>Couldn’t load the Bible. Check your connection.</p>'});return}
+const parts=v.split(/[;,\n]+/).map(s=>s.trim()).filter(Boolean);const ok=[],bad=[];parts.forEach(s=>{const r=parseRef(s);if(r.ref){if(!ok.includes(r.ref))ok.push(r.ref)}else bad.push([s,r.err])});
+box.innerHTML=(ok.length?`<div class=list>${ok.map(r=>`<div class=lrow><div class=grow><span class=ref>✓ ${esc(r)}</span>${(addList()?(addList().refs.includes(r)?' <span class=small>already in this list</span>':isSaved(r)?' <span class=small>saved; will be added to this list</span>':''):isSaved(r)?' <span class=small>already saved</span>':'')}<div style="font-family:ui-serif,Georgia,serif;color:var(--muted);font-size:15px">${esc(TD(r))}</div></div></div>`).join('')}</div>`:'')+bad.map(([s,er])=>`<p class=small>${/^(Up to|Add verse)/.test(er)?`“${esc(s)}”: ${esc(er)}.`:`Couldn’t find “${esc(s)}”: ${esc(er)}.`}</p>`).join('');
+const fresh=ok.filter(r=>!isSaved(r)||(addList()&&!addList().refs.includes(r)));btn.disabled=!fresh.length;btn.textContent=fresh.length?'Add '+fresh.length+' verse'+(fresh.length>1?'s':''):'Add verses';btn.dataset.refs=JSON.stringify(fresh);btn.dataset.errs=bad.length},350)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)closeOv()});
+(async()=>{try{const db=window.claude&&window.claude.use?await window.claude.use('db'):null;if(db){window.__db=db;if(H)dbRef=db.doc('sessions/'+H.sid)}}catch(e){}})();
+R();
+setTimeout(()=>{loadBible().then(()=>{const n=cur().n;if(n==='type'){const t=$('#tin');if(t&&t.value)typePreview(t.value)}else if($('#ov').hidden&&!['notes','med','pray','h-q','h-end','h-start'].includes(n))R()},()=>{})},400);
+}
+</script>
+</body></html>
