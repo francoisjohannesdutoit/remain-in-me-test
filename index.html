@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* VOICE everyday: a gray-box test build, plain on purpose
-   IDEA a real iPhone app drawn as a wireframe, with a tester's task strip on top
+   IDEA a real iPhone app drawn as a wireframe, no tester chrome on top; it just observes
    PICTURE the phone itself, full height and working
    COLOR grays only: ground, ink, one dark gray for the main action
    TYPE system UI for the interface, system serif for Scripture
@@ -216,14 +216,6 @@ label.f{display:block;font-weight:600;margin:12px 0 6px}
 #toast[hidden]{display:none}
 #toast span{flex:1}
 #toast button{border:0;background:none;color:var(--onpri);font-weight:800;text-decoration:underline;cursor:pointer;padding:6px}
-.hbar{position:relative;z-index:6;background:var(--card);border-bottom:2px dashed var(--muted);padding:8px 12px;font-size:14px}
-.hbar .q{font-weight:700;font-size:15px;line-height:1.3;margin:2px 0 8px}
-.hbar .k{font-size:12px;font-weight:700;color:var(--muted)}
-.hbar .b{display:flex;gap:8px}
-.hbar .b button{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:700;cursor:pointer}
-.hbar .b button.pri{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
-.hbar.min{display:flex;justify-content:space-between;align-items:center;padding:6px 12px}
-.hbar .lnk{border:0;background:none;font-weight:700;text-decoration:underline;cursor:pointer;padding:6px;font-size:13px}
 .hs{flex:1;overflow-y:auto;padding:28px 20px 24px}
 .hs h1{font-size:28px;line-height:1.15;margin:0 0 10px}
 .scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:12px 0 4px}
@@ -284,6 +276,7 @@ label.f{display:block;font-weight:600;margin:12px 0 6px}
     <p>Gray on purpose: this checks how the app works, not how it looks.</p>
     <p>Best on an iPhone: open this link there and use it with your thumb.</p>
     <p>Lock screen, widget, reminders and payments are pretend screens.</p>
+    <p>Comments, test tools and a few last questions are in Settings › Test version.</p>
   </div>
 </div>
 <script>
@@ -394,7 +387,7 @@ let S=Object.assign(DEF(),ld('rim-s')||{});
 let H=ld('rim-h');
 let nav=[{n:H?(S.setup.done?'today':'fr-welcome'):'h-start'}];
 if(H&&H.finished)nav=[{n:'h-thanks'}];
-let actDay=null,audioEl=null,M=null,flags={},toastT=0,undoFn=null,lastKey='',dbRef=null,wq=Promise.resolve(),rateFor=null;
+let actDay=null,audioEl=null,M=null,flags={},toastT=0,undoFn=null,lastKey='',dbRef=null,wq=Promise.resolve();
 function persistLocal(){try{localStorage.setItem('rim-s',JSON.stringify(S));localStorage.setItem('rim-h',JSON.stringify(H))}catch(e){}}
 
 const dayNum=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5)+S.dayOffset;
@@ -428,7 +421,7 @@ function sheet(html,modal,foot){hideToast();const o=$('#ov');o.className='';o.in
 // drag the handle or header down to close
 function bindSheetDrag(o){o.querySelectorAll('.grab,.shead').forEach(h=>{let y0=null;h.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;y0=e.clientY;try{h.setPointerCapture(e.pointerId)}catch(x){}});h.addEventListener('pointerup',e=>{if(y0===null)return;const dy=e.clientY-y0;y0=null;const sh=o.querySelector('.shade[data-a]');if(dy>50&&sh)sh.click()});h.addEventListener('pointercancel',()=>{y0=null})})}
 function dialog(title,body,btns){const o=$('#ov');o.className='dlg';o.innerHTML='<div class=shade></div><div class=dlgbox role=alertdialog><div class=in><h4>'+esc(title)+'</h4><p>'+esc(body)+'</p></div><div class=bt>'+btns.map(b=>'<button data-a="'+b[1]+'"'+(b[2]?' data-x="'+esc(b[2])+'"':'')+'>'+esc(b[0])+'</button>').join('')+'</div></div>';o.hidden=false;log('dialog',{title})}
-function closeOv(){const o=$('#ov');o.hidden=true;o.innerHTML='';checkTask()}
+function closeOv(){const o=$('#ov');o.hidden=true;o.innerHTML=''}
 
 /* shared bits */
 const vicons=(ref,more)=>`<span class=icons><button class=ib data-a=save data-r="${esc(ref)}" aria-label="${isSaved(ref)?'Saved to My verses':'Save to My verses'}" aria-pressed="${isSaved(ref)}" data-l="Save icon">${isSaved(ref)?I.saved:I.save}</button><button class=ib data-a=share data-r="${esc(ref)}" aria-label="Share" data-l="Share">${I.share}</button><button class=ib data-a=speak data-r="${esc(ref)}" aria-label="Read aloud" data-l="Read aloud">${I.speak}</button>${more?`<button class=ib data-a=more data-r="${esc(ref)}" aria-label="More" data-l="More">${I.more}</button>`:''}</span>`;
@@ -482,21 +475,13 @@ SCR['h-start']=()=>({full:1,body:`<div class=hs>
 <div class=mark>R</div>
 <h1 class=center>Help test a new Bible verse app</h1>
 <p>This is <b>Remain in Me</b>, an app that keeps your favorite verses with you through the day and helps you meditate on them. It's plain gray on purpose: we're testing how it works, not how it looks.</p>
-<div class=card><b>What this test records</b><p class=small style="margin:6px 0 0">Which screens you visit, what you tap, how long tasks take, and your answers to a few questions. <b>Not recorded:</b> your name (unless you add it below), anything you type into the app itself (verses, notes), your location, or anything else on your phone.</p></div>
+<div class=card><b>What this test records</b><p class=small style="margin:6px 0 0">Which screens you visit and what you tap, plus any comments or answers you choose to give. <b>Not recorded:</b> your name (unless you add it below), anything you type into the app itself (verses, notes), your location, or anything else on your phone.</p></div>
 <label class=f for=tname>Your first name (optional)</label>
 <input type=text id=tname autocomplete=off placeholder="First name">
-<button class="btn pri huge" data-a=hbegin data-m=tasks style="margin-top:18px">Start the test <span class=sub>about 10 minutes</span></button>
-<button class=btn data-a=hbegin data-m=explore>Just explore</button>
+<button class="btn pri huge" data-a=hbegin style="margin-top:18px">Start <span class=sub>use it like it's your own app</span></button>
+<p class=small>Just use it the way you would if it were real, for as long as you like. The lock screen, reminders and payments are pretend: nothing reaches your real phone or your money.</p>
+<p class=small>When you're done, you can leave a comment or answer a few questions in <b>Settings › Test version</b>. That's optional.</p>
 <p class=small>There are no wrong answers. If something is confusing, that's the app's fault, not yours, and it's exactly what we need to know.</p></div>`});
-SCR['h-intro']=()=>({full:1,body:`<div class=hs><h1>How it works</h1>
-<ol class=steps><li>You'll get <b>${TASKS.filter(t=>t.text).length} short tasks</b>, one at a time, in a strip at the top of the screen.</li><li>Use the app the way you would if it were real.</li><li>When you've finished a task, tap <b>Done</b>. If you can't find the way, tap <b>I'm stuck</b>. That helps just as much.</li><li>After some tasks there's a quick question.</li></ol>
-<p class=small>The lock screen, reminders and payments are pretend: nothing reaches your real phone or your money.</p>
-<button class="btn pri huge" data-a=hnext>Begin</button></div>`});
-SCR['h-q']=()=>{const it=TASKS[H.ti];const q=it.q;const a=H.answers[it.id];let inner='';
-if(q.type==='text')inner=`<textarea id=qtext placeholder="Type your answer">${esc(a??'')}</textarea>`;
-if(q.type==='choice')inner=q.options.map((o,i)=>`<button class="opt${a===i?' on':''}" data-a=hpick data-i=${i}>${esc(o)}</button>`).join('');
-if(q.type==='scale')inner=`<div class=scale>${[1,2,3,4,5].map(i=>`<button class="${a===i?'on':''}" data-a=hpick data-i=${i}>${i}</button>`).join('')}</div><div class=scl><span>${esc(q.low)}</span><span>${esc(q.high)}</span></div>`;
-return {full:1,body:`<div class=hs><p class=small>Quick question</p><h1>${esc(q.text)}</h1>${inner}<button class="btn pri" data-a=hans style="margin-top:16px">Next</button></div>`}};
 SCR['h-end']=()=>{const a=H.answers;const ch=(k,opts)=>`<div class=pills>${opts.map(o=>`<button class="pill${a[k]===o?' on':''}" data-a=hend data-k=${k} data-v="${o}">${o}</button>`).join('')}</div>`;
 return {full:1,body:`<div class=hs><h1>Last few questions</h1>
 <label class=f for=e1>What was confusing?</label><textarea id=e1>${esc(a.confusing||'')}</textarea>
@@ -504,7 +489,8 @@ return {full:1,body:`<div class=hs><h1>Last few questions</h1>
 <label class=f>Would you use this every day?</label>${ch('daily',['Yes','Maybe','No'])}
 <label class=f>Would you recommend it to a friend at church?</label>${ch('recommend',['Yes','Maybe','No'])}
 <label class=f for=e3>Anything missing?</label><textarea id=e3>${esc(a.missing||'')}</textarea>
-<button class="btn pri huge" data-a=hfinish style="margin-top:16px">Finish</button></div>`}};
+<button class="btn pri huge" data-a=hfinish style="margin-top:16px">Finish</button>
+<button class="btn ghost" data-a=back>Not now, back to the app</button></div>`}};
 SCR['h-thanks']=()=>{const ok=H&&H.saved;return {full:1,body:`<div class=hs><div class=mark>✓</div><h1 class=center>Thank you!</h1>
 <p class=center>${ok?'Your results have been saved. You can close this page.':'Your results are ready. Tap below to copy them, then send them on WhatsApp or email to the person who asked you to test.'}</p>
 <button class="btn ${ok?'':'pri'}" data-a=hcopy>Copy my results</button>
@@ -706,7 +692,11 @@ SCR.settings=()=>({tabs:1,hideTop:1,body:`<h1 class=big>Settings</h1>
 <button class=rowlink data-a=go data-s=support data-l="Themes"><span>Widget designs and picture styles<span class=d>For Supporters</span></span><span class=chev>${I.chev}</span></button>
 <div class=sec>More</div>
 <button class=rowlink data-a=stub data-v="In the app, this saves a file of your verses and notes."><span>Export my verses and notes</span><span class=chev>${I.chev}</span></button>
-<button class=rowlink data-a=go data-s=about data-l="About"><span>About Remain in Me<span class=d>Why it exists, why we do what we do, credits</span></span><span class=chev>${I.chev}</span></button>`});
+<button class=rowlink data-a=go data-s=about data-l="About"><span>About Remain in Me<span class=d>Why it exists, why we do what we do, credits</span></span><span class=chev>${I.chev}</span></button>
+${H?`<div class=sec>Test version</div>
+<button class=rowlink data-a=hcomment data-l="Tester comment"><span>Leave a comment<span class=d>Anything confusing, helpful or missing</span></span><span class=chev>${I.chev}</span></button>
+<button class=rowlink data-a=tools><span>Test tools<span class=d>Pretend a day or week has passed, start again</span></span><span class=chev>${I.chev}</span></button>
+<button class=rowlink data-a=go data-s=h-end data-l="Finish test"><span>I'm done: a few last questions<span class=d>Optional, about a minute</span></span><span class=chev>${I.chev}</span></button>`:''}`});
 SCR['set-voice']=()=>{const vs=phoneVoices();const pv=phoneVoice();const hum=S.voice==='human';
 return {t:'Read aloud',tabs:1,body:`<p class=small style="margin-top:12px">Choose the voice that reads verses to you.</p>${whyLink('aloud')}
 <div class=list><div class=vopt><button class="opt${hum?' on':''}" data-a=voicepick data-v=human aria-pressed="${hum}">${hum?'● ':'○ '}A real voice: Bob Souer<span class=d style="display:block;font-weight:400;font-size:13px;color:var(--muted)">A professional narrator reading the Berean Standard Bible. Free for everyone.</span></button><button class=ib data-a=vsample data-v=human aria-label="Play a sample">${I.play}</button></div>
@@ -754,7 +744,7 @@ ${wk?`<button class=btn data-a=wlevel>Change level</button>`:''}
 <div class=sec>${wk?'Where the next weekly verse comes from':'Where it comes from'}</div>
 ${opt('','My verses',S.my.length?S.my.length+' verse'+(S.my.length===1?'':'s')+', taking turns':'You haven’t added any yet, so you’ll see well-loved verses until you do')}${S.lists.map(x=>opt(x.id,x.name,x.refs.length+' verse'+(x.refs.length===1?'':'s')+', taking turns')).join('')}${opt('vod','Well-loved verses','Chosen by a pastor. Good when you’d like something new')}
 ${whyLink('weekly')}`}};
-SCR.support=()=>{flags.support=true;return {t:'Support',tabs:1,body:`<h1 class=big style="font-size:26px">Keep Remain in Me free</h1><p>The app is free, with no ads, and everything you need stays free. If it helps you, you can help keep it going.</p>
+SCR.support=()=>{return {t:'Support',tabs:1,body:`<h1 class=big style="font-size:26px">Keep Remain in Me free</h1><p>The app is free, with no ads, and everything you need stays free. If it helps you, you can help keep it going.</p>
 <div class=sec>Give once</div><div class=grid2>${['$1.99','$4.99','$9.99','$24.99'].map(p=>`<button class=act data-a=buy data-v="${p}" style="justify-content:center"><b>${p}</b></button>`).join('')}</div>
 <div class=sec>Become a Supporter</div><div class=list>${[['$0.99 a month',''],['$9.99 a year',''],['Partner: $24.99 a year','Gives extra to help it grow'],['Lifetime: $29.99','Pay once']].map(([p,n])=>`<button class=li data-a=buy data-v="${p}"><span class=price><b>${p}</b><span class=small>${n}</span></span></button>`).join('')}</div>
 <div class=sec>What Supporters get</div><p style="margin:4px 0"><b>More widget designs and fonts</b></p><div class=prev3><div style="font-family:ui-serif,Georgia,serif;font-size:13px"><b>John 15:4</b><br>Remain in Me, and I will remain in you.</div><div style="background:var(--pri);color:var(--onpri);border-color:var(--pri)"><b>John 15:4</b><br>Remain in Me, and I will remain in you.</div><div style="font-family:'Snell Roundhand','Segoe Script',cursive;font-size:14px;text-align:center">Remain in Me, and I will remain in you.</div></div>
@@ -772,33 +762,6 @@ SCR.rverse=p=>({full:1,body:`<div class=top style="border:0"><button class=ib da
 <button class="btn pri huge" data-a=med data-r="${esc(p.r)}" data-o="${esc(p.o||'reminder')}" data-l="Meditate on this">Meditate on this <span class=sub>1–3 min</span></button>
 <button class="btn ghost" data-a=rclose>Open Today</button></div>`});
 
-/* tasks */
-const TASKS=[
-{id:'setup',text:"Set up the app as if you'd just downloaded it.",start(){S=DEF();nav=[{n:'fr-welcome'}]},check:()=>S.setup.done},
-{id:'purpose',q:{type:'text',text:'In one sentence, what is this app for?'}},
-{id:'add',text:'Add a verse that means a lot to you.',start(){S.setup.done=true;H.base={my:S.my.length};nav=[{n:'today'}]},check:()=>S.my.length>(H.base?H.base.my:0)},
-{id:'widgetq',q:{type:'choice',text:'Which verse will your lock screen show tomorrow?',options:['One of the verses I added','The app’s verse of the day','The same verse as today, every day','I’m not sure'],correct:0}},
-{id:'reminder',text:'A reminder just came in. Use it to spend a minute with the verse.',start(){S.setup.done=true;S.pendingNotif=true;nav=[{n:'lock'}]},check:()=>flags.medFromReminder},
-{id:'slow',q:{type:'scale',text:'Did that help you slow down?',low:'Not at all',high:'Very much'}},
-{id:'need',text:"You're feeling anxious. Find a verse for that.",start(){nav=[{n:'today'}]},check:()=>flags.verseFromNeed},
-{id:'weekly',text:'Choose one verse to stay with all week.',start(){H.base={wk:S.weekly?S.weekly.setAt:0};nav=[{n:'today'}]},check:()=>!!S.weekly&&S.weekly.setAt>(H.base?H.base.wk:0)},
-{id:'weekq',q:{type:'choice',text:'What happens after 7 days?',options:['A new verse arrives, and I can keep this one another week if I want','If I missed a day, I have to start the week again','It stays until I change it myself','I’m not sure'],correct:0}},
-{id:'support',text:'Optional: if you wanted to support this app, how would you?',optional:1,start(){nav=[{n:'today'}]},check:()=>flags.support},
-{id:'pushy',q:{type:'choice',text:'Did that feel pushy?',options:['No','A little','Yes'],skipIf:'support'}}];
-const taskNum=()=>TASKS.slice(0,H.ti+1).filter(t=>t.text).length;
-function startItem(){const it=TASKS[H.ti];flags={};if(!it){nav=[{n:'h-end'}];R();return}
-if(it.q){if(it.q.skipIf&&H.tasks.find(t=>t.id===it.q.skipIf&&t.status==='skipped')){H.ti++;return startItem()}nav=[{n:'h-q'}];log('question',{id:it.id});R();return}
-H.cur={id:it.id,t0:Date.now(),min:false};it.start();log('task-start',{id:it.id});R()}
-function endTask(status){const it=TASKS[H.ti];const rec={id:it.id,status,success:!!it.check(),ms:Date.now()-H.cur.t0};H.tasks.push(rec);log('task-end',{id:it.id,status,success:rec.success});H.cur=null;
-if(status==='skipped'){H.ti++;persistRemote();startItem();return}
-rateFor=rec;sheet(`<h3>${status==='stuck'?'Thanks, that helps a lot.':'Task done'}</h3><p>How easy was that?</p><div class=scale>${[1,2,3,4,5].map(i=>`<button data-a=hrate data-i=${i}>${i}</button>`).join('')}</div><div class=scl><span>Very hard</span><span>Very easy</span></div>`,true)}
-let checking=false;
-function checkTask(){if(!H||H.mode!=='tasks'||!H.cur||checking)return;const it=TASKS[H.ti];if(it&&it.check&&it.check()){checking=true;setTimeout(()=>{checking=false;if(H.cur&&TASKS[H.ti]===it&&$('#ov').hidden)endTask('done')},900)}}
-function hbarHTML(){if(!H||H.finished)return '';const n=cur().n;if(n.startsWith('h-'))return '';
-if(H.mode==='explore')return `<div class="hbar min"><span class=k>Explore mode</span><span><button class=lnk data-a=hcomment data-l="Tester comment">Comment</button><button class=lnk data-a=tools>Test tools</button></span></div>`;
-const it=TASKS[H.ti];if(!it||!it.text||!H.cur)return '';const total=TASKS.filter(t=>t.text).length;
-if(H.cur.min)return `<div class="hbar min"><span class=k>Task ${taskNum()} of ${total}</span><span><button class=lnk data-a=hcomment data-l="Tester comment">Comment</button><button class=lnk data-a=hmin>Show task</button></span></div>`;
-return `<div class=hbar><div style="display:flex;justify-content:space-between;align-items:center"><span class=k>Task ${taskNum()} of ${total}</span><span><button class=lnk data-a=hcomment data-l="Tester comment">Comment</button><button class=lnk data-a=hmin>Hide</button></span></div><div class=q>${esc(it.text)}</div><div class=b>${it.optional?'<button data-a=hskip>Skip</button>':''}<button data-a=hstuck>I'm stuck</button><button class=pri data-a=hdone>Done</button></div></div>`}
 function pack(){return {sid:H.sid,tester:H.tester||'',mode:H.mode,started:new Date(H.started).toISOString(),updated:new Date().toISOString(),finished:!!H.finished,screen:{w:innerWidth,h:innerHeight},device:/iPhone|iPad/.test(navigator.userAgent)?'iOS':/Android/.test(navigator.userAgent)?'Android':'Other',tasks:H.tasks,answers:H.answers,state:{verses:S.my.length,notes:S.notes.length,weekly:!!S.weekly,reminders:S.setup.reminders.length,notif:S.setup.notif,known:S.known.length},events:H.events}}
 function sheetPost(data){return fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)})}
 function persistRemote(){persistLocal();if(!H||(!dbRef&&!SHEET_URL))return;clearTimeout(autoT);autoT=0;const data=pack();wq=wq.then(()=>dbRef?dbRef.set(data):sheetPost(data)).then(()=>{H.saved=true;persistLocal()},e=>{H.saved=false;H.saveErr=(e&&e.code)||'net'})}
@@ -812,7 +775,7 @@ const app=$('#view');
 function tabsHTML(){const rn=nav[0].n;const t=tabsOf[rn]||'today';return `<nav class=tabs>${[['today','Today',I.today],['verses','My Verses',I.verses],['settings','Settings',I.gear]].map(([k,n,ic])=>`<button data-a=tab data-s=${k} ${t===k?'aria-current=page':''}>${ic}${n}</button>`).join('')}</nav>`}
 function R(){const top=cur();if(top.n==='today'||top.n==='weekly')rollover();const f=SCR[top.n]||SCR.today;let o;try{o=f(top)}catch(e){console.error(e);o={t:'Error',tabs:1,body:'<p>Something went wrong on this screen.</p><button class=btn data-a=tab data-s=today>Back to Today</button>'}}
 const key=JSON.stringify(top);const sc=$('.scr');const keep=(key===lastKey||flags.keepScroll)&&sc?sc.scrollTop:0;flags.keepScroll=0;
-let h=hbarHTML();
+let h='';
 const al=addList();if(al&&['add','discover','needs','need','seasons','season','type','prompts'].includes(top.n))o.body=`<div class=addstrip><span>Adding to <b>“${esc(al.name)}”</b></span><button data-a=adddone data-l="Done adding to list">Done</button></div>`+o.body;
 if(o.full)h+=`<div class="scr full">${o.body}</div>`;
 else h+=(o.hideTop&&nav.length===1?'':`<div class=top>${nav.length>1?`<button class=bk data-a=back aria-label="Back to ${esc(backLabel(nav[nav.length-2]))}" data-l=Back>${I.back}<span>${esc(shortBack(backLabel(nav[nav.length-2])))}</span></button>`:'<span></span>'}<h1 class=tt ${o.large?'style="opacity:0"':''}>${esc(o.t||'')}</h1>${o.right||'<span></span>'}</div>`)+`<div class=scr>${o.body}</div>`;
@@ -823,7 +786,7 @@ if(o.large){const sc=$('.scr'),tt=$('.top .tt');if(sc&&tt){const f=()=>{tt.style
 if(o.after)o.after();
 if(top.n==='med'&&M&&M.step===3)breathe();
 if(top.n==='discover')bindSwipe();
-persistLocal();checkTask();placeToast()}
+persistLocal();placeToast()}
 let bT=[];function repPaint(){const c=$('#bcount');if(c)c.textContent=M.rc>=3?'✓ Three times. Go on when you’re ready.':'Say it… '+(M.rc+1)+' of 3';document.querySelectorAll('.rdots i').forEach((x,i)=>x.classList.toggle('on',i<M.rc));const b=document.querySelector('[data-a=rsaid]');if(b)b.disabled=M.rc>=3}
 function breathe(){bT.forEach(clearTimeout);bT=[];const el=$('#breath');if(!el)return;const cyc=()=>{if(!$('#breath')||M.rc>=3){repPaint();return}el.classList.add('in');bT.push(setTimeout(()=>{el.classList.remove('in');bT.push(setTimeout(()=>{if(!$('#breath'))return;M.rc=Math.min(3,M.rc+1);repPaint();cyc()},3000))},3000))};repPaint();cyc()}
 function bindSwipe(){const el=$('#dcard');if(!el)return;let x0=null,dx=0;el.onpointerdown=e=>{x0=e.clientX;dx=0;el.setPointerCapture(e.pointerId)};el.onpointermove=e=>{if(x0===null)return;dx=e.clientX-x0;el.style.transform=`translateX(${dx}px) rotate(${dx/30}deg)`};el.onpointerup=()=>{if(x0===null)return;x0=null;el.style.transform='';if(Math.abs(dx)>80){log('swipe',{dir:dx>0?'keep':'skip'});disc(dx>0)}}}
@@ -866,7 +829,7 @@ phoneSpeak(r,done)}
 function phoneSpeak(r,done){try{if(!('speechSynthesis' in window))throw 0;const u=new SpeechSynthesisUtterance(spokenRef(r)+'. '+T(r));const v=phoneVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.rate=.92;u.onend=done;speechSynthesis.speak(u);speaking=r;log('read-aloud',{v:'phone',q:v?voiceQ(v):-1});toast('Reading aloud'+(v?' · '+v.name.replace(/\s*\(.*\)/,''):''),()=>{stopAudio();speaking=null},'Stop',60000)}catch(x){toast('Read aloud isn’t available in this browser')}}
 if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{if(cur().n==='set-voice')R()};
 const A={
-go:e=>{const d=e.dataset;const p={};if(d.r)p.r=d.r;if(d.q)p.seq=d.q;if(d.m)p.m=d.m;if(d.c)p.c=d.c;if(d.i)p.i=d.i;if(d.f)p.f=d.f;if(d.pr)p.pr=d.pr;if(d.from==='need'&&H&&H.cur)flags.verseFromNeed=true;if(d.s==='fr-verse'||d.s==='fr-yours'||d.s==='fr-reminders'||d.s==='fr-widget'){if(cur().n.startsWith('fr-')||cur().n==='med-done')return rep(d.s,p)}go(d.s,p)},
+go:e=>{const d=e.dataset;const p={};if(d.r)p.r=d.r;if(d.q)p.seq=d.q;if(d.m)p.m=d.m;if(d.c)p.c=d.c;if(d.i)p.i=d.i;if(d.f)p.f=d.f;if(d.pr)p.pr=d.pr;if(d.s==='fr-verse'||d.s==='fr-yours'||d.s==='fr-reminders'||d.s==='fr-widget'){if(cur().n.startsWith('fr-')||cur().n==='med-done')return rep(d.s,p)}go(d.s,p)},
 back:()=>back(),root:e=>root(e.dataset.s),tab:e=>root(e.dataset.s),closeov:()=>closeOv(),
 carry:e=>{const r=e.dataset.r;closeOv();if(S.carrySeen){doCarry(r);return}const until=carryEnd();sheet(`<h3>Carry it with you today</h3><div class=lamock>${laHTML(r,until,1)}</div><p>Your verse stays on your lock screen, and at the top of your screen, until <b>${esc(fmtClock(until))}</b>. Glance at it whenever you pick up your phone.</p><p class=small>To remove it sooner, swipe it away on your lock screen, or tap Remove in the app. Tomorrow you can carry it again.</p><button class="btn pri" data-a=carrygo data-r="${esc(r)}" data-l="Carry it (first time)">Carry it with me today</button><button class="btn ghost" data-a=closeov>Not now</button>`)},
 carrygo:e=>{S.carrySeen=true;closeOv();doCarry(e.dataset.r)},
@@ -877,7 +840,7 @@ laopen:()=>{const c=carryOn();if(!c)return root('today');S.pendingNotif=false;fl
 lawk:()=>{const c=carryOn();if(!c||!S.weekly)return root('today');S.pendingNotif=false;flags.diOpen=false;log('la-wk');nav=[{n:'today'}];A.wstep({dataset:{}})},
 lamed:()=>{const c=carryOn();if(!c)return root('today');S.pendingNotif=false;flags.diOpen=false;log('la-med');nav=[{n:'today'}];openMed(c.r,'carry')},
 mhints:()=>{M.hints=!M.hints;log('med-hints',{open:M.hints});flags.keepScroll=1;R()},
-hcomment:()=>{const scr=cur().n;sheet(`<h3>Comment on this screen</h3><p class=small>What are you thinking or feeling here? Anything confusing, helpful or missing. It's saved with your test.</p><textarea id=hctext placeholder="Type, or tap the microphone on your keyboard"></textarea><button class="btn pri" data-a=hcsave data-v="${esc(scr)}">Save comment</button><button class="btn ghost" data-a=closeov>Cancel</button>`);setTimeout(()=>{const t=$('#hctext');if(t)t.focus()},50)},
+hcomment:()=>{const scr=cur().n;sheet(`<h3>Leave a comment</h3><p class=small>What are you thinking or feeling? Anything confusing, helpful or missing. It's saved with your test.</p><textarea id=hctext placeholder="Type, or tap the microphone on your keyboard"></textarea><button class="btn pri" data-a=hcsave data-v="${esc(scr)}">Save comment</button><button class="btn ghost" data-a=closeov>Cancel</button>`);setTimeout(()=>{const t=$('#hctext');if(t)t.focus()},50)},
 hcsave:e=>{const t=(($('#hctext')||{}).value||'').trim();closeOv();if(!t||!H)return;H.answers.comments=H.answers.comments||[];H.answers.comments.push({screen:e.dataset.v,at:new Date().toISOString(),text:t});log('comment');persistRemote();toast('Thanks, your comment is saved')},
 godeeper:e=>deepOpen(e.dataset.r,e.dataset.i!=null?+e.dataset.i:null),
 dstep:e=>{if(!DP)return;const j=DP.i+ +e.dataset.d;if(j<0||j>=DEEPER.length)return;const ta=$('#dnote');if(ta)DP.drafts[DP.i]=ta.value;DP.i=j;log('deeper-step',{i:j});deepR()},
@@ -943,7 +906,7 @@ mjumpstep:e=>{closeOv();bT.forEach(clearTimeout);M.step=+e.dataset.i;log('med-ju
 mw:()=>{},
 repmode:e=>{M.repWhole=e.dataset.v==='1';log('repeat-mode',{whole:M.repWhole});R()},
 rsaid:()=>{bT.forEach(clearTimeout);M.rc=Math.min(3,(M.rc||0)+1);log('repeat-said',{n:M.rc});const el=$('#breath');if(el)el.classList.remove('in');repPaint();if(M.rc<3)bT.push(setTimeout(breathe,600))},
-mfinish:()=>{bT.forEach(clearTimeout);saveMedNote();S.medDone=true;log('med-done',{origin:M.origin});if(M.origin==='reminder'&&H&&H.cur)flags.medFromReminder=true;markStep('med',M.ref);rep('med-done')},
+mfinish:()=>{bT.forEach(clearTimeout);saveMedNote();S.medDone=true;log('med-done',{origin:M.origin});markStep('med',M.ref);rep('med-done')},
 mclose:()=>{log('med-quit',{step:M.step});bT.forEach(clearTimeout);const had=saveMedNote();back();if(had)toast('What you wrote is saved with the verse')},
 mexit:()=>{if(M.origin==='fr'){root('fr-verse');return}if(M.origin==='reminder'){root('today');return}back()},
 mreveal:e=>{const p=cur();p.rev=(p.rev||[]).concat(+e.dataset.i);R()},
@@ -992,21 +955,13 @@ unlock:()=>{S.pendingNotif=false;root('today')},
 rclose:()=>root('today'),
 buy:e=>dialog('Test version','No money is taken here. In the app, Apple’s payment sheet opens for '+e.dataset.v+'.',[['OK','closeov']]),
 stub:e=>{toast(e.dataset.v)},
-hbegin:e=>{const nm=($('#tname')||{}).value||'';H={sid:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),tester:nm.trim().slice(0,40),mode:e.dataset.m,started:Date.now(),ti:0,tasks:[],answers:{},events:[],finished:false,cur:null};S=DEF();dbRef=window.__db?window.__db.doc('sessions/'+H.sid):null;log('begin',{mode:H.mode});persistRemote();if(H.mode==='tasks'){nav=[{n:'h-intro'}];R()}else root('fr-welcome')},
-hnext:()=>startItem(),
-hmin:()=>{H.cur.min=!H.cur.min;R()},
-hdone:()=>endTask(TASKS[H.ti].check()?'done':'said-done'),
-hstuck:()=>endTask('stuck'),
-hskip:()=>endTask('skipped'),
-hrate:e=>{if(rateFor){rateFor.ease=+e.dataset.i}rateFor=null;closeOv();H.ti++;persistRemote();startItem()},
-hpick:e=>{const it=TASKS[H.ti];H.answers[it.id]=+e.dataset.i;R()},
-hans:()=>{const it=TASKS[H.ti];if(it.q.type==='text')H.answers[it.id]=($('#qtext')||{}).value||'';if(it.q.type==='choice'&&it.q.correct!=null&&H.answers[it.id]!=null)H.answers[it.id+'_correct']=H.answers[it.id]===it.q.correct;log('answer',{id:it.id});H.ti++;persistRemote();startItem()},
+hbegin:e=>{const nm=($('#tname')||{}).value||'';H={sid:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),tester:nm.trim().slice(0,40),mode:'observe',started:Date.now(),ti:0,tasks:[],answers:{},events:[],finished:false,cur:null};S=DEF();dbRef=window.__db?window.__db.doc('sessions/'+H.sid):null;log('begin',{mode:H.mode});persistRemote();root('fr-welcome')},
 hend:e=>{const a=H.answers;const k=e.dataset.k;a.confusing=$('#e1').value;a.liked=$('#e2').value;a.missing=$('#e3').value;a[k]=e.dataset.v;R()},
 hfinish:()=>{const a=H.answers;a.confusing=$('#e1').value;a.liked=$('#e2').value;a.missing=$('#e3').value;H.finished=true;log('finish');persistRemote();root('h-thanks');wq.then(()=>{if(cur().n==='h-thanks')R()})},
 hcopy:()=>{const txt=JSON.stringify(pack());(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{$('#hcopied').textContent='Copied. Now paste it into WhatsApp or an email.'},()=>{$('#hcopied').textContent='Copying isn’t available here.'})},
-hexplore:()=>{H.mode='explore';H.finished=false;H.cur=null;root(S.setup.done?'today':'fr-welcome')},
-tools:()=>sheet(`<h3>Test tools</h3><button class=btn data-a=hcomment>Comment on this screen</button><button class=btn data-a=tl data-v=lock>Show the lock screen with a reminder</button><button class=btn data-a=tl data-v=day>Pretend a day has passed</button><button class=btn data-a=tl data-v=week>Pretend a week has passed</button><button class=btn data-a=tl data-v=fr>Start setup again</button><button class=btn data-a=tl data-v=reset>Clear everything</button><button class=btn data-a=tl data-v=tasks>Switch to the task test</button><button class="btn pri" data-a=tl data-v=finish>Finish and answer questions</button>`),
-tl:e=>{const v=e.dataset.v;closeOv();log('tool',{v});if(v==='lock'){S.setup.done=true;S.pendingNotif=true;root('lock')}else if(v==='day'){S.dayOffset++;R();toast('It’s now the next day')}else if(v==='week'){S.dayOffset+=7;R();toast('A week has passed')}else if(v==='fr'){S.setup.done=false;root('fr-welcome')}else if(v==='reset'){S=DEF();root('fr-welcome')}else if(v==='tasks'){H.mode='tasks';H.ti=0;nav=[{n:'h-intro'}];R()}else if(v==='finish'){root('h-end')}}
+hexplore:()=>{H.finished=false;root(S.setup.done?'today':'fr-welcome')},
+tools:()=>sheet(`<h3>Test tools</h3><button class=btn data-a=tl data-v=lock>Show the lock screen with a reminder</button><button class=btn data-a=tl data-v=day>Pretend a day has passed</button><button class=btn data-a=tl data-v=week>Pretend a week has passed</button><button class=btn data-a=tl data-v=fr>Start setup again</button><button class=btn data-a=tl data-v=reset>Clear everything</button>`),
+tl:e=>{const v=e.dataset.v;closeOv();log('tool',{v});if(v==='lock'){S.setup.done=true;S.pendingNotif=true;root('lock')}else if(v==='day'){S.dayOffset++;R();toast('It’s now the next day')}else if(v==='week'){S.dayOffset+=7;R();toast('A week has passed')}else if(v==='fr'){S.setup.done=false;root('fr-welcome')}else if(v==='reset'){S=DEF();root('fr-welcome')}}
 };
 let lpFired=false,lpT=0;
 const phone=$('#phone');
@@ -1025,7 +980,7 @@ const fresh=ok.filter(r=>!isSaved(r)||(addList()&&!addList().refs.includes(r)));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)closeOv()});
 (async()=>{try{const db=window.claude&&window.claude.use?await window.claude.use('db'):null;if(db){window.__db=db;if(H)dbRef=db.doc('sessions/'+H.sid)}}catch(e){}})();
 R();
-setTimeout(()=>{loadBible().then(()=>{const n=cur().n;if(n==='type'){const t=$('#tin');if(t&&t.value)typePreview(t.value)}else if($('#ov').hidden&&!['notes','med','pray','h-q','h-end','h-start'].includes(n))R()},()=>{})},400);
+setTimeout(()=>{loadBible().then(()=>{const n=cur().n;if(n==='type'){const t=$('#tin');if(t&&t.value)typePreview(t.value)}else if($('#ov').hidden&&!['notes','med','pray','h-end','h-start'].includes(n))R()},()=>{})},400);
 }
 </script>
 </body></html>
