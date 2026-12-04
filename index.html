@@ -158,6 +158,12 @@ label.f{display:block;font-weight:600;margin:12px 0 6px}
 .hf{flex:1;display:flex;flex-direction:column;padding:8px 20px 20px;overflow-y:auto}
 .hf .mprog{cursor:default}
 .hf .grow{flex:1}
+.hfopt{display:block;margin:2px auto 6px;border:0;background:none;color:var(--muted);font-size:14px;font-weight:600;min-height:40px;padding:0 12px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.hflink{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:4px 0 0;border:0;background:none;color:var(--ink);font-size:15px;font-weight:600;min-height:44px;cursor:pointer}
+.hflink svg{width:20px;height:20px}
+.hflink .small{font-weight:400}
+.hfline{height:4px;background:var(--line);border-radius:2px;margin:4px 0 10px}
+.hfline i{display:block;height:100%;background:var(--ink);border-radius:2px}
 .hfst{font-size:30px;font-weight:700;text-align:center;margin:18px 0 2px}
 .hf .verse{text-align:center}
 .hf .ref{text-align:center}
@@ -344,12 +350,14 @@ plus:'<svg class=ico viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
 prev:'<svg class=ico viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
 next:'<svg class=ico viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
 play:'<svg class=ico viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>',
+headphones:'<svg class=ico viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/></svg>',
 pause:'<svg class=ico viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></svg>',
 stop:'<svg class=ico viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>',
 carry:'<svg class=ico viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M10 9h4M10 12h4"/></svg>',
 cards:'<svg class=ico viewBox="0 0 24 24"><rect x="5" y="6" width="14" height="15" rx="2"/><path d="M8 3h8"/></svg>',
 shuffle:'<svg class=ico viewBox="0 0 24 24"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>'};
 const CLIPS={"1 John 1:9":"1-john-1-9.mp4","1 John 4:19":"1-john-4-19.mp4","1 Peter 5:7":"1-peter-5-7.mp4","1 Thessalonians 5:18":"1-thessalonians-5-18.mp4","2 Corinthians 12:9":"2-corinthians-12-9.mp4","2 Corinthians 1:3-4":"2-corinthians-1-3-4.mp4","2 Corinthians 5:17":"2-corinthians-5-17.mp4","2 Timothy 1:7":"2-timothy-1-7.mp4","Colossians 3:15":"colossians-3-15.mp4","Colossians 3:23":"colossians-3-23.mp4","Deuteronomy 31:6":"deuteronomy-31-6.mp4","Ecclesiastes 3:1":"ecclesiastes-3-1.mp4","Ephesians 4:32":"ephesians-4-32.mp4","Exodus 33:14":"exodus-33-14.mp4","Galatians 2:20":"galatians-2-20.mp4","Habakkuk 3:18":"habakkuk-3-18.mp4","Hebrews 11:1":"hebrews-11-1.mp4","Isaiah 26:3":"isaiah-26-3.mp4","Isaiah 40:31":"isaiah-40-31.mp4","Isaiah 41:10":"isaiah-41-10.mp4","Isaiah 43:19":"isaiah-43-19.mp4","Isaiah 9:6":"isaiah-9-6.mp4","James 1:5":"james-1-5.mp4","Jeremiah 29:11":"jeremiah-29-11.mp4","John 14:27":"john-14-27.mp4","John 15:4":"john-15-4.mp4","John 15:5":"john-15-5.mp4","John 15:9":"john-15-9.mp4","John 1:14":"john-1-14.mp4","John 3:16":"john-3-16.mp4","Joshua 1:9":"joshua-1-9.mp4","Lamentations 3:22-23":"lamentations-3-22-23.mp4","Lamentations 3:25":"lamentations-3-25.mp4","Luke 2:10-11":"luke-2-10-11.mp4","Matthew 11:28":"matthew-11-28.mp4","Matthew 1:23":"matthew-1-23.mp4","Matthew 5:4":"matthew-5-4.mp4","Matthew 6:33":"matthew-6-33.mp4","Matthew 6:34":"matthew-6-34.mp4","Micah 6:8":"micah-6-8.mp4","Philippians 4:13":"philippians-4-13.mp4","Philippians 4:4":"philippians-4-4.mp4","Philippians 4:6-7":"philippians-4-6-7.mp4","Proverbs 16:3":"proverbs-16-3.mp4","Proverbs 16:9":"proverbs-16-9.mp4","Proverbs 3:5-6":"proverbs-3-5-6.mp4","Psalm 100:4":"psalm-100-4.mp4","Psalm 103:12":"psalm-103-12.mp4","Psalm 103:2-3":"psalm-103-2-3.mp4","Psalm 107:1":"psalm-107-1.mp4","Psalm 118:24":"psalm-118-24.mp4","Psalm 119:105":"psalm-119-105.mp4","Psalm 121:1-2":"psalm-121-1-2.mp4","Psalm 127:2":"psalm-127-2.mp4","Psalm 136:1":"psalm-136-1.mp4","Psalm 139:14":"psalm-139-14.mp4","Psalm 147:3":"psalm-147-3.mp4","Psalm 16:11":"psalm-16-11.mp4","Psalm 23:1":"psalm-23-1.mp4","Psalm 23:4":"psalm-23-4.mp4","Psalm 27:1":"psalm-27-1.mp4","Psalm 27:14":"psalm-27-14.mp4","Psalm 28:7":"psalm-28-7.mp4","Psalm 30:5":"psalm-30-5.mp4","Psalm 31:24":"psalm-31-24.mp4","Psalm 32:8":"psalm-32-8.mp4","Psalm 34:18":"psalm-34-18.mp4","Psalm 37:5":"psalm-37-5.mp4","Psalm 46:10":"psalm-46-10.mp4","Psalm 4:8":"psalm-4-8.mp4","Psalm 51:10":"psalm-51-10.mp4","Psalm 56:3":"psalm-56-3.mp4","Psalm 62:1":"psalm-62-1.mp4","Psalm 62:8":"psalm-62-8.mp4","Psalm 73:26":"psalm-73-26.mp4","Psalm 94:19":"psalm-94-19.mp4","Psalm 9:10":"psalm-9-10.mp4","Revelation 21:4":"revelation-21-4.mp4","Romans 12:2":"romans-12-2.mp4","Romans 15:13":"romans-15-13.mp4","Romans 5:8":"romans-5-8.mp4","Romans 8:1":"romans-8-1.mp4","Romans 8:28":"romans-8-28.mp4","Romans 8:38-39":"romans-8-38-39.mp4","Zephaniah 3:17":"zephaniah-3-17.mp4"};
+const GUIDE={"voices":[{"id":"af_heart","name":"Heart","desc":"American, female"},{"id":"am_michael","name":"Michael","desc":"American, male"},{"id":"bf_emma","name":"Emma","desc":"British, female"},{"id":"bm_george","name":"George","desc":"British, male"}],"lines":{"intro":"Hands-free meditation.","settle":"Take a slow breath. Let your shoulders drop. You’re here with God, and there’s no rush.","settle_short":"Take a slow breath. There’s no rush.","read":"Listen to the verse.","again":"Listen again. Notice a word or phrase that stands out to you.","repeat":"Now you’ll hear it three times. Say it along, out loud or in your mind, and let it sink in.","question":"Here’s a question to sit with.","another":"And one more question.","pray":"Now talk to God about it, in your own words. Thank Him, ask Him, or simply be still with Him.","last":"Listen to the verse one last time.","amen":"Amen.","pl_intro":"Your verses, hands-free. Listen, and say each one along, out loud or in your mind.","pl_end":"That’s all your verses for now. Amen.","sample":"Hello. I’ll guide you through your verse, with time to listen, repeat, and pray.","q0":"What is God showing you in this verse today?","q1":"Where in your day do you need this verse most?","q2":"What does this verse tell you about who God is?","q3":"Is there something this verse invites you to do, or to stop doing?"},"refs":{"1 John 1:9":"1-john-1-9","1 John 4:19":"1-john-4-19","1 Peter 5:7":"1-peter-5-7","1 Thessalonians 5:18":"1-thessalonians-5-18","2 Corinthians 12:9":"2-corinthians-12-9","2 Corinthians 1:3-4":"2-corinthians-1-3-4","2 Corinthians 5:17":"2-corinthians-5-17","2 Timothy 1:7":"2-timothy-1-7","Colossians 3:15":"colossians-3-15","Colossians 3:23":"colossians-3-23","Deuteronomy 31:6":"deuteronomy-31-6","Ecclesiastes 3:1":"ecclesiastes-3-1","Ephesians 4:32":"ephesians-4-32","Exodus 33:14":"exodus-33-14","Galatians 2:20":"galatians-2-20","Habakkuk 3:18":"habakkuk-3-18","Hebrews 11:1":"hebrews-11-1","Isaiah 26:3":"isaiah-26-3","Isaiah 40:31":"isaiah-40-31","Isaiah 41:10":"isaiah-41-10","Isaiah 43:19":"isaiah-43-19","Isaiah 9:6":"isaiah-9-6","James 1:5":"james-1-5","Jeremiah 29:11":"jeremiah-29-11","John 14:27":"john-14-27","John 15:4":"john-15-4","John 15:5":"john-15-5","John 15:9":"john-15-9","John 1:14":"john-1-14","John 3:16":"john-3-16","Joshua 1:9":"joshua-1-9","Lamentations 3:22-23":"lamentations-3-22-23","Lamentations 3:25":"lamentations-3-25","Luke 2:10-11":"luke-2-10-11","Matthew 11:28":"matthew-11-28","Matthew 1:23":"matthew-1-23","Matthew 5:4":"matthew-5-4","Matthew 6:33":"matthew-6-33","Matthew 6:34":"matthew-6-34","Micah 6:8":"micah-6-8","Philippians 4:13":"philippians-4-13","Philippians 4:4":"philippians-4-4","Philippians 4:6-7":"philippians-4-6-7","Proverbs 16:3":"proverbs-16-3","Proverbs 16:9":"proverbs-16-9","Proverbs 3:5-6":"proverbs-3-5-6","Psalm 100:4":"psalm-100-4","Psalm 103:12":"psalm-103-12","Psalm 103:2-3":"psalm-103-2-3","Psalm 107:1":"psalm-107-1","Psalm 118:24":"psalm-118-24","Psalm 119:105":"psalm-119-105","Psalm 121:1-2":"psalm-121-1-2","Psalm 127:2":"psalm-127-2","Psalm 136:1":"psalm-136-1","Psalm 139:14":"psalm-139-14","Psalm 147:3":"psalm-147-3","Psalm 16:11":"psalm-16-11","Psalm 23:1":"psalm-23-1","Psalm 23:4":"psalm-23-4","Psalm 27:1":"psalm-27-1","Psalm 27:14":"psalm-27-14","Psalm 28:7":"psalm-28-7","Psalm 30:5":"psalm-30-5","Psalm 31:24":"psalm-31-24","Psalm 32:8":"psalm-32-8","Psalm 34:18":"psalm-34-18","Psalm 37:5":"psalm-37-5","Psalm 46:10":"psalm-46-10","Psalm 4:8":"psalm-4-8","Psalm 51:10":"psalm-51-10","Psalm 56:3":"psalm-56-3","Psalm 62:1":"psalm-62-1","Psalm 62:8":"psalm-62-8","Psalm 73:26":"psalm-73-26","Psalm 94:19":"psalm-94-19","Psalm 9:10":"psalm-9-10","Revelation 21:4":"revelation-21-4","Romans 12:2":"romans-12-2","Romans 15:13":"romans-15-13","Romans 5:8":"romans-5-8","Romans 8:1":"romans-8-1","Romans 8:28":"romans-8-28","Romans 8:38-39":"romans-8-38-39","Zephaniah 3:17":"zephaniah-3-17"}};const GVOICES=GUIDE.voices||[];const GV0=GVOICES.length?GVOICES[0].id:'';
 const SHEET_URL='https://script.google.com/macros/s/AKfycbzc3ZCTUc7HSsBpLG6mGp9zLTJ7tFJ0BXDBi6TzKNxyAhwig7YShIVb4U8wZsvhnL08-A/exec';
 let autoT=0;
 
@@ -390,9 +398,9 @@ function vtext(ref){
   return cleanQ(a.join(' '));
 }
 const T=ref=>vtext(ref)??'Loading the verse…';
-function spokenRef(ref){const p=splitRef(ref);if(!p)return ref;const b=p.b==='Psalm'?'Psalm '+p.c:p.b+', chapter '+p.c;return b+(p.v2>p.v1?', verses '+p.v1+' to '+p.v2:', verse '+p.v1)}
+function spokenRef(ref){const p=splitRef(ref);if(!p)return ref;const bk=p.b.replace(/^([123]) /,(m,d)=>['','First ','Second ','Third '][d]);const b=p.b==='Psalm'?'Psalm '+p.c:bk+', chapter '+p.c;return b+(p.v2>p.v1?', verses '+p.v1+' to '+p.v2:', verse '+p.v1)}
 
-const DEF=()=>({setup:{done:false,bible:'BSB',reminders:[],notif:null},my:[],lists:[],notes:[],weekly:null,weeklyLevel:null,prevWeekly:null,newWeek:false,known:[],custom:{},dayOffset:0,widgetList:null,pendingNotif:false,voice:'human',voiceName:null,pastWeeks:[],pin:null,name:''});
+const DEF=()=>({setup:{done:false,bible:'BSB',reminders:[],notif:null},my:[],lists:[],notes:[],weekly:null,weeklyLevel:null,prevWeekly:null,newWeek:false,known:[],custom:{},dayOffset:0,widgetList:null,pendingNotif:false,voice:'human',voiceName:null,pastWeeks:[],pin:null,name:'',supporter:false,hf:{voice:'',len:'std'},hfCount:0,hfIntro:false});
 const ld=k=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}};
 let S=Object.assign(DEF(),ld('rim-s')||{});
 let H=ld('rim-h');
@@ -454,6 +462,7 @@ ${viconsL(ref)}
 ${o.meta?`<p class=small style="margin:-6px 0 12px">${esc(o.meta)}</p>`:''}
 ${o.origin==='today'?'':carryLine(ref)}
 ${isWk(ref)?weekPrimary(ref,o.origin||'verse'):medBtn(ref,o.origin||'verse',1)}
+<button class=hflink data-a=hf data-r="${esc(ref)}" data-l="Or hands-free (card)">${I.headphones} Or hands-free <span class=small>· ${esc(LENS[hfOpt().len][1].replace('about ',''))}</span></button>
 ${practiceTiles(ref)}</div>`;
 const isWk=r=>!!(S.weekly&&S.weekly.ref===r);
 function weekBox(open){const w=S.weekly,d=Math.min(wkDay(),7),st=STEPS[w.level];
@@ -636,16 +645,31 @@ box.addEventListener('pointerdown',e=>{const i=idxAt(e);if(i===null)return;e.pre
 box.addEventListener('pointermove',e=>{if(start===null)return;const i=idxAt(e);if(i!==null)apply(i)});
 const end=()=>{if(start===null)return;start=null;log('highlight',{n:M.sel.length});const inf=$('#mselinfo');if(inf)inf.textContent=M.sel.length?'Tap a highlighted word to clear it.':''};
 box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end)}
-SCR.hf=p=>{const h=HF;const r=p.r;const n=MSTEPS.length;
-if(!h)return {full:1,body:`<div class=fr><div class=grow></div><h1 class=center>Hands-free meditation</h1><p class=center>This meditation has stopped.</p><div class=grow></div><button class="btn pri huge" data-a=hf data-r="${esc(r)}">Start again</button><button class="btn ghost" data-a=back>Back</button></div>`};
-const st=h.st;return {full:1,body:`<div class=top style="border:0"><button class=ib data-a=hfend aria-label="End hands-free meditation" data-l="Close hands-free">${I.close}</button><span class=tt>Hands-free</span><span></span></div><div class=hf>
-<div class=mprog aria-hidden=true><span class=bar>${MSTEPS.map((_,i)=>`<i class="${i<=st?'on':''}"></i>`).join('')}</span></div>
-<p class=hfst>${esc(MSTEPS[st])}</p><p class="small center" style="margin:0">${st+1} of ${n}${h.n?` · hearing it ${h.n} of 3`:''}${h.paused?' · paused':''}</p>
+SCR.hf=p=>{const h=HF;const list=p.k==='list';
+if(!h)return {full:1,body:`<div class=fr><div class=grow></div><h1 class=center>${list?'Your verses, hands-free':'Hands-free meditation'}</h1><p class=center>This has stopped.</p><div class=grow></div><button class="btn pri huge" ${list?`data-a=hfall data-q="${esc(p.q||'my:all')}"`:`data-a=hf data-r="${esc(p.r)}"`}>Start again</button><button class="btn ghost" data-a=back>Back</button></div>`};
+const r=list?h.refs[h.sv]:h.ref;let head;
+if(list)head=`<div class=hfline aria-hidden=true><i style="width:${Math.round((h.sv+1)/h.refs.length*100)}%"></i></div><p class=hfst>Your verses</p><p class="small center" style="margin:0">Verse ${h.sv+1} of ${h.refs.length}${h.paused?' · paused':''}</p>`;
+else{const k=h.used.indexOf(h.st);head=`<div class=mprog aria-hidden=true><span class=bar>${h.used.map((_,i)=>`<i class="${i<=k?'on':''}"></i>`).join('')}</span></div><p class=hfst>${esc(MSTEPS[h.st])}</p><p class="small center" style="margin:0">${k+1} of ${h.used.length}${h.n?` · hearing it ${h.n} of 3`:''}${h.paused?' · paused':''}</p>`}
+return {full:1,body:`<div class=top style="border:0"><button class=ib data-a=hfend aria-label="End hands-free" data-l="Close hands-free">${I.close}</button><span class=tt>Hands-free</span><span></span></div><div class=hf>${head}
 <div class=grow style="min-height:16px"></div><p class="verse${T(r).length<170?' lg':''}">${esc(TD(r))}</p><p class=ref>${esc(r)}</p><div class=grow style="min-height:16px"></div>
-<p class="small center">Audio only. You don’t need to look at the screen.</p>
+<p class="small center" style="margin:0">Audio only. You don’t need to look at the screen.</p>
+<button class=hfopt data-a=hfopts data-l="Voice and length (player)">${esc(vName(h.opt.voice))} · ${esc(list?h.refs.length+' verses':LENS[h.opt.len][1].replace('about ',''))} ›</button>
 <button class="btn pri huge" data-a=hfpause data-l="${h.paused?'Resume':'Pause'} hands-free">${h.paused?I.play+' Resume':I.pause+' Pause'}</button>
 <button class="btn ghost" data-a=hfend data-l="End hands-free">End</button></div>`}};
+function hfOptsHTML(){const sup=!!S.supporter;const o=hfOpt();const lock=d=>sup||d?'':' <span class=rec>Supporters</span>';const mark=on=>on?'● ':'○ ';
+return `<div class=sec>Voice</div><div class=list>${GVOICES.map((v,i)=>`<div class=vopt><button class="opt${o.voice===v.id?' on':''}" data-a=hfvoice data-v=${v.id} aria-pressed="${o.voice===v.id}">${mark(o.voice===v.id)}${esc(v.name)}${lock(i===0)}<span class=d style="display:block;font-weight:400;font-size:13px;color:var(--muted)">${esc(v.desc)}${i===0?' · free':''}</span></button><button class=ib data-a=hfsample data-v=${v.id} aria-label="Hear ${esc(v.name)}">${I.play}</button></div>`).join('')}</div>
+<div class=sec>Length</div><div class=list>${Object.entries(LENS).map(([k,[n,d]])=>`<div class=vopt><button class="opt${o.len===k?' on':''}" data-a=hflen data-v=${k} aria-pressed="${o.len===k}">${mark(o.len===k)}${n}${lock(k==='std')}<span class=d style="display:block;font-weight:400;font-size:13px;color:var(--muted)">${d}${k==='std'?' · free':''}</span></button></div>`).join('')}</div>`}
+const hfIntroText=sup=>sup?'Thank you for supporting Remain in Me. Choose how hands-free meditation sounds.':'Hands-free meditation is free for everyone, in the '+esc(vName(GV0))+' voice at the standard length. Supporters can change these.';
+SCR['set-hf']=()=>{const sup=!!S.supporter;return {t:'Hands-free',tabs:1,body:`<p class=small style="margin-top:12px">${hfIntroText(sup)}</p>${hfOptsHTML()}
+<div class=sec>Play all my verses${sup?'':' <span class=rec>Supporters</span>'}</div><p style="margin:4px 0">On <b>My verses</b>, tap <b>Play them hands-free</b> to hear your verses one after another, each read twice. Like a playlist for your commute.</p>
+<div class=sec>Your own pasted verses${sup?'':' <span class=rec>Supporters</span>'}</div><p style="margin:4px 0">Hands-free for verses you pasted in your own translation uses a live AI voice. In this test version, your phone’s voice stands in.</p>
+${sup?'':`<button class="btn pri" data-a=supsee>See Supporter options</button>`}`}};
+// options as a sheet: from the first-time intro (with Start) or from the player (applies next time)
+function hfOptsSheet(r){OPTS={r};const playing=!!HF;sheet(`<div id=hfopts><h3>Voice and length</h3><p class=small style="margin:0 0 4px">${hfIntroText(!!S.supporter)}</p>${hfOptsHTML()}${playing?'<p class=small>Changes apply from your next session.</p><button class="btn pri" data-a=closeov>Done</button>':`<button class="btn pri" data-a=hfgo data-r="${esc(r||'')}" style="margin-top:12px">Start</button><button class="btn ghost" data-a=closeov>Not now</button>`}</div>`)}
+let OPTS=null;
+function hfIntroSheet(r){log('hf-intro');sheet(`<h3>Hands-free meditation</h3><p>About ${esc(LENS[hfOpt().len][1].replace('about ',''))} of audio: the verse, time to repeat it, a question, and prayer.</p><p>Start it before you drive. You won’t need to touch the screen.</p><button class="btn pri" data-a=hfgo data-r="${esc(r)}">Start</button><button class="btn ghost" data-a=hfopts data-r="${esc(r)}" data-l="Voice and length (intro)">Voice and length ›</button>`)}
 SCR['med-done']=()=>{const r=M.ref;return {full:1,body:`<div class=fr><div class=grow></div><div class=mark>✓</div><h1 class=center>Amen</h1><p class=center>You spent time with <b>${esc(r)}</b>.${M.noted||M.prayed?' What you wrote is saved with the verse.':''}</p>${M.savedNote?noteHTML(M.savedNote):''}${M.savedPrayer?noteHTML(M.savedPrayer):''}<div class=grow></div>
+${M.origin==='handsfree'&&!S.supporter&&S.hfCount===5?`<div class=card style="margin-bottom:10px"><p style="margin:0">Remain in Me is free. If hands-free is helping you, you can help keep it going.</p><button class="btn ghost" data-a=supsee data-l="Support ask after 5 hands-free" style="padding:0;min-height:40px;width:auto">Support Remain in Me</button></div>`:''}
 ${M.origin==='handsfree'?`<button class=btn data-a=addnote data-r="${esc(r)}" data-l="Write down what came to mind">${I.pray} Write down what came to mind</button>`:''}
 ${isAndroid()||carrying(r)?'':`<button class=btn data-a=carry data-r="${esc(r)}" data-l="Carry it with me today (Amen)">${I.carry} Carry it with me today</button>`}
 ${isSaved(r)?'':`<button class=btn data-a=save data-r="${esc(r)}">${I.save} Save this verse</button>`}
@@ -677,7 +701,7 @@ const chips=[['all','All']];if(S.known.length)chips.push(['known','Known by hear
 if(n)b+=`<div class=chips role=tablist>${chips.map(([k,nm])=>`<button class="pill${f===k?' on':''}" data-a=vfilter data-v="${esc(k)}" role=tab aria-selected="${f===k}">${esc(nm)}</button>`).join('')}</div>`;
 if(f==='notes')return {tabs:1,hideTop:1,body:b+`<input type=search id=nsearch placeholder="Search notes" style="margin-top:8px"><div id=nlist>${notesList('')}</div>`};
 b+=`<p class=small>${refs.length} verse${refs.length===1?'':'s'}${f==='all'&&S.known.length?` · ${S.known.length} known by heart`:''}</p>`;
-if(refs.length>1)b+=`<div class=grid2 style="grid-template-columns:1fr auto"><button class="btn" data-a=vgo data-q="${esc(q)}" data-l="Go through my verses">${I.cards} Go through them</button><button class="btn" data-a=vgo data-q="${esc(q)}" data-sh=1 aria-label="Shuffle and go through" data-l="Shuffle">${I.shuffle}</button></div>`;
+if(refs.length>1)b+=`<div class=grid2 style="grid-template-columns:1fr auto"><button class="btn" data-a=vgo data-q="${esc(q)}" data-l="Go through my verses">${I.cards} Go through them</button><button class="btn" data-a=vgo data-q="${esc(q)}" data-sh=1 aria-label="Shuffle and go through" data-l="Shuffle">${I.shuffle}</button></div><button class=btn data-a=hfall data-q="${esc(q)}" data-l="Play them hands-free">${I.speak} Play them hands-free${S.supporter?'':' <span class=rec>Supporters</span>'}</button>`;
 b+=refs.length?`<div class=list>${refs.map(r=>{const m=verseMeta(r);return `<button class=li data-a=go data-s=verse data-r="${esc(r)}" data-q="${esc(q)}" data-from=my><span class=ref>${esc(r)}</span>${m?` <span class=small>${esc(m)}</span>`:''}<span class=p>${esc(TD(r))}</span></button>`}).join('')}</div>`:(n?`<p class=small>No verses here yet.</p>`:`<div class=card><b>No verses yet</b><p class=muted>Add a few that mean something to you. Your widget and reminders will use them.</p></div>`);
 
 if(!n&&S.notes.length)b+=`<button class=rowlink data-a=go data-s=notes data-l="Notes"><span>Notes<span class=d>${S.notes.length} note${S.notes.length===1?'':'s'}</span></span><span class=chev>${I.chev}</span></button>`;
@@ -711,6 +735,7 @@ SCR.settings=()=>({tabs:1,hideTop:1,body:`<h1 class=big>Settings</h1>
 <button class=rowlink data-a=go data-s=set-widget><span>Widget<span class=d>Shows today’s verse</span></span><span class=chev>${I.chev}</span></button>
 <button class=rowlink data-a=go data-s=set-reminders><span>Reminders<span class=d>${S.setup.reminders.length?S.setup.reminders.map(fmtTime).join(', '):'None yet'}</span></span><span class=chev>${I.chev}</span></button>
 <button class=rowlink data-a=go data-s=set-bible><span>Bible<span class=d>${esc(S.setup.bible)}</span></span><span class=chev>${I.chev}</span></button>
+<button class=rowlink data-a=go data-s=set-hf data-l="Hands-free settings"><span>Hands-free<span class=d>${esc(vName(hfOpt().voice))} voice · ${LENS[hfOpt().len][0]}</span></span><span class=chev>${I.chev}</span></button>
 <button class=rowlink data-a=go data-s=set-voice data-l="Read aloud settings"><span>Read aloud<span class=d>${S.voice==='human'?'A real voice: Bob Souer':'Your phone’s voice'+(phoneVoice()?': '+esc(phoneVoice().name):'')}</span></span><span class=chev>${I.chev}</span></button>
 <div class=sec>Support</div>
 <button class=rowlink data-a=go data-s=support data-l="Support"><span>Support Remain in Me<span class=d>Give once, or become a Supporter</span></span><span class=chev>${I.chev}</span></button>
@@ -772,10 +797,10 @@ ${wk?`<button class=btn data-a=wlevel>Change level</button>`:''}
 <div class=sec>${wk?'Where the next weekly verse comes from':'Where it comes from'}</div>
 ${opt('','My verses',S.my.length?S.my.length+' verse'+(S.my.length===1?'':'s')+', taking turns':'You haven’t added any yet, so you’ll see well-loved verses until you do')}${S.lists.map(x=>opt(x.id,x.name,x.refs.length+' verse'+(x.refs.length===1?'':'s')+', taking turns')).join('')}${opt('vod','Well-loved verses','Chosen by a pastor. Good when you’d like something new')}
 ${whyLink('weekly')}`}};
-SCR.support=()=>{return {t:'Support',tabs:1,body:`<h1 class=big style="font-size:26px">Keep Remain in Me free</h1><p>The app is free, with no ads, and everything you need stays free. If it helps you, you can help keep it going.</p>
+SCR.support=()=>{return {t:'Support',tabs:1,body:`${S.supporter?'<div class=banner>You’re a Supporter. Thank you!</div>':''}<h1 class=big style="font-size:26px">Keep Remain in Me free</h1><p>The app is free, with no ads, and everything you need stays free. If it helps you, you can help keep it going.</p>
 <div class=sec>Give once</div><div class=grid2>${['$1.99','$4.99','$9.99','$24.99'].map(p=>`<button class=act data-a=buy data-v="${p}" style="justify-content:center"><b>${p}</b></button>`).join('')}</div>
 <div class=sec>Become a Supporter</div><div class=list>${[['$0.99 a month',''],['$9.99 a year',''],['Partner: $24.99 a year','Gives extra to help it grow'],['Lifetime: $29.99','Pay once']].map(([p,n])=>`<button class=li data-a=buy data-v="${p}"><span class=price><b>${p}</b><span class=small>${n}</span></span></button>`).join('')}</div>
-<div class=sec>What Supporters get</div><p style="margin:4px 0"><b>More widget designs and fonts</b></p><div class=prev3><div style="font-family:ui-serif,Georgia,serif;font-size:13px"><b>John 15:4</b><br>Remain in Me, and I will remain in you.</div><div style="background:var(--pri);color:var(--onpri);border-color:var(--pri)"><b>John 15:4</b><br>Remain in Me, and I will remain in you.</div><div style="font-family:'Snell Roundhand','Segoe Script',cursive;font-size:14px;text-align:center">Remain in Me, and I will remain in you.</div></div>
+<div class=sec>What Supporters get</div><p style="margin:4px 0"><b>More from hands-free meditation</b></p><ul class=small style="margin:4px 0 12px;padding-left:20px"><li>Choose the voice that guides you</li><li>Shorter or longer sessions: about 2 or 8 minutes</li><li>Soft music under the voice <span class=small>(coming soon)</span></li><li>Play all your verses in a row, like a playlist for your commute</li><li>Hands-free for verses you pasted in your own translation</li></ul><p class=small style="margin:0 0 12px">Hands-free meditation itself stays free for everyone.</p><p style="margin:4px 0"><b>More widget designs and fonts</b></p><div class=prev3><div style="font-family:ui-serif,Georgia,serif;font-size:13px"><b>John 15:4</b><br>Remain in Me, and I will remain in you.</div><div style="background:var(--pri);color:var(--onpri);border-color:var(--pri)"><b>John 15:4</b><br>Remain in Me, and I will remain in you.</div><div style="font-family:'Snell Roundhand','Segoe Script',cursive;font-size:14px;text-align:center">Remain in Me, and I will remain in you.</div></div>
 <p style="margin:12px 0 4px"><b>Picture styles for sharing verses</b></p><div class=prev3><div style="text-align:center;font-family:ui-serif,Georgia,serif">Remain in Me…<br><span class=small>John 15:4</span></div><div style="text-align:center;font-family:ui-serif,Georgia,serif;background:linear-gradient(160deg,var(--fill),var(--line))">Remain in Me…<br><span class=small>John 15:4</span></div><div style="text-align:center;font-family:ui-serif,Georgia,serif;background:repeating-linear-gradient(45deg,var(--bg) 0 6px,var(--fill) 6px 12px)">Remain in Me…<br><span class=small>John 15:4</span></div></div>
 <p class=small>Gray previews only. Everything else in the app stays free for everyone.</p><button class="btn ghost" data-a=stub data-v="In the app, this restores purchases made on your Apple account.">Restore purchases</button>`}};
 
@@ -869,26 +894,51 @@ const once=()=>{if(tok!==repTok)return;const el=$('#breath');if(el)el.classList.
 if(M.rc<3)bT.push(setTimeout(once,5000));else{M.repAudio=false;const b=$('#repspk');if(b){b.innerHTML=I.speak;b.setAttribute('aria-label','Hear it three times, with a pause between')}}})};once()}
 /* hands-free meditation */
 let HF=null;
-function hfScript(r){const ref=spokenRef(r.replace(/\s*\(your text\)$/,''));return [
-{st:0},{say:'Hands-free meditation, on '+ref+'.'},{wait:1200},{say:'Take a slow breath. Let your shoulders drop. You’re here with God, and there’s no rush.'},{wait:8000},
-{st:1},{say:'Listen to the verse.'},{wait:700},{verse:1},{wait:5000},
-{st:2},{say:'Listen again. Notice a word or phrase that stands out to you.'},{wait:900},{verse:1},{wait:12000},
-{st:3},{say:'Now you’ll hear it three times. Say it along, out loud or in your mind, and let it sink in.'},{wait:1500},{verse:1,n:1},{wait:5000},{verse:1,n:2},{wait:5000},{verse:1,n:3},{wait:8000},
-{st:4},{say:'Here’s a question to sit with.'},{wait:700},{say:REFLECT[0]},{wait:35000},
-{st:5},{say:'Now talk to God about it, in your own words. Thank Him, ask Him, or simply be still with Him.'},{wait:30000},{say:'Listen to the verse one last time.'},{wait:700},{verse:1},{wait:2500},{say:'Amen.'},{wait:1500},{end:1}]}
-function hfStart(r){if(!('speechSynthesis' in window)){toast('Hands-free meditation needs your phone’s voice, which isn’t available here');return}
-go('hf',{r});HF={ref:r,steps:hfScript(r),i:0,tok:0,st:0,n:0,paused:false,t0:Date.now(),au:new Audio(),wake:null};log('hf-start');
-const clip=S.voice==='human'&&CLIPS[r];if(clip){const au=HF.au;au.src='audio/'+clip;au.muted=true;au.play().then(()=>{au.pause();au.muted=false;au.currentTime=0},()=>{au.muted=false})}
+const LENS={short:['Short','about 2 min'],std:['Standard','about 4 min'],long:['Long','about 8 min']};
+const isOwn=r=>/\(your text\)$/.test(r||'');
+function hfOpt(){const o=S.hf||{};const sup=!!S.supporter;const v=sup&&GVOICES.some(x=>x.id===o.voice)?o.voice:GV0;return {voice:v,len:sup&&LENS[o.len]?o.len:'std'}}
+const vName=id=>{const v=GVOICES.find(x=>x.id===id);return v?v.name:'Phone'};
+function hfScript(len){
+if(len==='short')return [{st:0},{g:'intro'},{wait:300},{ref:1},{wait:800},{g:'settle_short'},{wait:4000},
+{st:1},{g:'read'},{wait:600},{verse:1},{wait:3000},
+{st:3},{g:'repeat'},{wait:1200},{verse:1,n:1},{wait:4000},{verse:1,n:2},{wait:4000},{verse:1,n:3},{wait:5000},
+{st:5},{g:'pray'},{wait:15000},{g:'amen'},{wait:1200},{end:1}];
+if(len==='long')return [{st:0},{g:'intro'},{wait:300},{ref:1},{wait:1000},{g:'settle'},{wait:30000},
+{st:1},{g:'read'},{wait:700},{verse:1},{wait:6000},{verse:1},{wait:8000},
+{st:2},{g:'again'},{wait:900},{verse:1},{wait:25000},
+{st:3},{g:'repeat'},{wait:1500},{verse:1,n:1},{wait:8000},{verse:1,n:2},{wait:8000},{verse:1,n:3},{wait:12000},
+{st:4},{g:'question'},{wait:700},{g:'q0'},{wait:60000},{g:'another'},{wait:700},{g:'q1'},{wait:60000},
+{st:5},{g:'pray'},{wait:150000},{g:'last'},{wait:700},{verse:1},{wait:3000},{g:'amen'},{wait:1500},{end:1}];
+return [{st:0},{g:'intro'},{wait:300},{ref:1},{wait:1000},{g:'settle'},{wait:8000},
+{st:1},{g:'read'},{wait:700},{verse:1},{wait:5000},
+{st:2},{g:'again'},{wait:900},{verse:1},{wait:12000},
+{st:3},{g:'repeat'},{wait:1500},{verse:1,n:1},{wait:5000},{verse:1,n:2},{wait:5000},{verse:1,n:3},{wait:8000},
+{st:4},{g:'question'},{wait:700},{g:'q0'},{wait:35000},
+{st:5},{g:'pray'},{wait:30000},{g:'last'},{wait:700},{verse:1},{wait:2500},{g:'amen'},{wait:1500},{end:1}]}
+function listScript(refs){const a=[{g:'pl_intro'},{wait:1200}];refs.forEach((r,i)=>a.push({sv:i},{ref:1,r,force:1},{wait:800},{verse:1,r},{wait:5000},{verse:1,r},{wait:8000}));a.push({g:'pl_end'},{wait:1200},{end:1});return a}
+function playFile(src,done,fb){const au=HF&&HF.au?HF.au:new Audio();const fail=()=>{au.onerror=null;au.onended=null;fb?fb():done()};au.onended=done;au.onerror=fail;au.src=src;audioEl=au;au.play().catch(fail)}
+function playGuide(id,done){const t=(GUIDE.lines||{})[id]||'';if(!GV0)return speakText(t,done,.9);playFile('audio/guide/'+(HF?HF.opt.voice:GV0)+'/'+id+'.m4a',done,()=>speakText(t,done,.9))}
+function playRef(r,done,force){const g=(GUIDE.refs||{})[r];if(g&&GV0)return playFile('audio/guide/'+HF.opt.voice+'/ref-'+g+'.m4a',done,()=>speakText(spokenRef(r)+'.',done));if(force)return speakText(spokenRef(r.replace(/\s*\(your text\)$/,''))+'.',done);done()}
+function supGate(why,k){log('sup-gate',{what:k});sheet(`<h3>For Supporters</h3><p>${esc(why)}</p><p class=small>Hands-free meditation itself is free for everyone.</p><button class="btn pri" data-a=supsee>See Supporter options</button><button class="btn ghost" data-a=closeov>Not now</button>`)}
+function hfBegin(o){if(cur().n==='hf')nav.pop();go('hf',o.kind==='list'?{k:'list',q:o.q}:{r:o.ref});const opt=hfOpt();
+const steps=o.kind==='list'?listScript(o.refs):hfScript(opt.len);
+HF={kind:o.kind,ref:o.ref,refs:o.refs||[],steps,used:[...new Set(steps.filter(x=>'st' in x).map(x=>x.st))],i:0,tok:0,st:0,n:0,sv:0,paused:false,t0:Date.now(),au:new Audio(),wake:null,opt};
+log(o.kind==='list'?'hf-list-start':'hf-start',{voice:opt.voice,len:opt.len,n:HF.refs.length});
+try{if('speechSynthesis' in window)speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch(x){}
 try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{if(HF)HF.wake=w;else w.release()},()=>{})}catch(x){}
-hfRun()}
-function hfRun(){const h=HF;if(!h||h.paused)return;const tok=h.tok;const it=h.steps[h.i];if(!it)return;const next=()=>{if(HF!==h||h.tok!==tok||h.paused)return;h.i++;hfRun()};
+R();hfRun()}
+function hfStart(r,go){if(isOwn(r)&&!S.supporter)return supGate('Hands-free for verses you pasted in your own translation uses a live AI voice to read them, so it’s for Supporters.','own');if(!S.hfIntro&&!go)return hfIntroSheet(r);S.hfIntro=true;hfBegin({kind:'med',ref:r})}
+function hfRun(){const h=HF;if(!h||h.paused)return;const tok=h.tok;const it=h.steps[h.i];if(!it)return;const next=()=>{if(HF!==h||h.tok!==tok||h.paused)return;h.i++;hfRun()};const r=it.r||h.ref;
 if('st' in it){h.st=it.st;h.n=0;log('hf-step',{step:it.st});R();next();return}
-if(it.say)return speakText(it.say,next,.9);
-if(it.verse){if(it.n){h.n=it.n;R()}return playVerse(h.ref,null,next)}
+if('sv' in it){h.sv=it.sv;R();next();return}
+if(it.g)return playGuide(it.g,next);
+if(it.ref)return playRef(r,next,it.force);
+if(it.verse){if(it.n){h.n=it.n;R()}return playVerse(r,null,next)}
 if(it.wait){h.t=setTimeout(next,it.wait);return}
 if(it.end)hfFinish()}
 function hfHalt(){const h=HF;if(!h)return;h.tok++;clearTimeout(h.t);stopAudio();try{if(h.wake)h.wake.release()}catch(x){}HF=null}
-function hfFinish(){const h=HF;const r=h.ref;hfHalt();M={ref:r,origin:'handsfree',step:MSTEPS.length-1,sel:[],note:'',rc:3,t0:h.t0};S.medDone=true;markStep('med',r);log('hf-done',{ms:Date.now()-h.t0});rep('med-done')}
+function hfFinish(){const h=HF;hfHalt();if(h.kind==='list'){log('hf-list-done',{n:h.refs.length,ms:Date.now()-h.t0});back();toast('You heard all '+h.refs.length+' verses');return}
+const r=h.ref;M={ref:r,origin:'handsfree',step:MSTEPS.length-1,sel:[],note:'',rc:3,t0:h.t0};S.medDone=true;S.hfCount=(S.hfCount||0)+1;markStep('med',r);log('hf-done',{ms:Date.now()-h.t0,len:h.opt.len,voice:h.opt.voice,n:S.hfCount});rep('med-done')}
 if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{if(cur().n==='set-voice')R()};
 const A={
 go:e=>{const d=e.dataset;const p={};if(d.r)p.r=d.r;if(d.q)p.seq=d.q;if(d.m)p.m=d.m;if(d.c)p.c=d.c;if(d.i)p.i=d.i;if(d.f)p.f=d.f;if(d.pr)p.pr=d.pr;if(d.s==='fr-verse'||d.s==='fr-yours'||d.s==='fr-reminders'||d.s==='fr-widget'){if(cur().n.startsWith('fr-')||cur().n==='med-done')return rep(d.s,p)}go(d.s,p)},
@@ -968,9 +1018,11 @@ mjumpstep:e=>{closeOv();bT.forEach(clearTimeout);M.step=+e.dataset.i;log('med-ju
 mw:()=>{},
 repmode:e=>{M.repWhole=e.dataset.v==='1';log('repeat-mode',{whole:M.repWhole});R()},
 repplay:()=>repPlay(),
-hf:e=>{closeOv();if(cur().n==='hf')nav.pop();hfStart(e.dataset.r)},
+hf:e=>{closeOv();hfStart(e.dataset.r)},
+hfgo:e=>{closeOv();hfStart(e.dataset.r,1)},
+hfopts:e=>{log('hf-opts',{from:HF?'player':'intro'});hfOptsSheet(e.dataset.r||(OPTS&&OPTS.r))},
 hfpause:()=>{const h=HF;if(!h)return;if(h.paused){h.paused=false;h.tok++;log('hf-resume');R();hfRun()}else{h.paused=true;h.tok++;clearTimeout(h.t);stopAudio();log('hf-pause',{step:h.st});R()}},
-hfend:()=>{if(HF)log('hf-quit',{step:HF.st});hfHalt();back()},
+hfend:()=>{if(HF)log('hf-quit',{kind:HF.kind,step:HF.st,sv:HF.sv});hfHalt();back()},
 namesave:()=>{const v=(($('#nmin')||{}).value||'').trim().slice(0,30);S.name=v;log('name',{set:!!v});back();toast(v?'Thanks, '+v:'Name removed')},
 nameclear:()=>{S.name='';log('name',{set:false});back();toast('Name removed')},
 rsaid:()=>{bT.forEach(clearTimeout);M.rc=Math.min(3,(M.rc||0)+1);log('repeat-said',{n:M.rc});const el=$('#breath');if(el)el.classList.remove('in');repPaint();if(M.rc<3)bT.push(setTimeout(breathe,600))},
@@ -1021,15 +1073,21 @@ lsave:()=>{const r=widgetRef(0);addVerse(r,'notif');S.pendingNotif=false;log('no
 lcancel:()=>{const m=$('#lmenu');if(m)m.innerHTML=''},
 unlock:()=>{S.pendingNotif=false;root('today')},
 rclose:()=>root('today'),
-buy:e=>dialog('Test version','No money is taken here. In the app, Apple’s payment sheet opens for '+e.dataset.v+'.',[['OK','closeov']]),
+buy:e=>{const v=e.dataset.v;const plan=/month|year|Lifetime/.test(v);log('buy',{v});if(plan){S.supporter=true;R()}dialog('Test version','No money is taken here. In the app, Apple’s payment sheet opens for '+v+'.'+(plan?' For this test you’re now a Supporter, so you can try the Supporter features.':''),[['OK','closeov']])},
+supsee:()=>{closeOv();go('support')},
+hfall:e=>{closeOv();if(!S.supporter)return supGate('Playing all your verses in a row, hands-free, is for Supporters. It’s like a playlist for your commute.','all');const refs=seqRefs(e.dataset.q||'my:all').slice(0,40);if(!refs.length)return toast('No verses to play yet');hfBegin({kind:'list',refs,q:e.dataset.q})},
+hfvoice:e=>{const v=e.dataset.v;if(v!==GV0&&!S.supporter)return supGate('Choosing the voice that guides you is for Supporters.','voice');S.hf=Object.assign({},S.hf,{voice:v});log('hf-voice',{v});if($('#hfopts'))hfOptsSheet(OPTS&&OPTS.r);else R()},
+hflen:e=>{const v=e.dataset.v;if(v!=='std'&&!S.supporter)return supGate('Shorter and longer sessions are for Supporters.','len');S.hf=Object.assign({},S.hf,{len:v});log('hf-len',{v});if($('#hfopts'))hfOptsSheet(OPTS&&OPTS.r);else R()},
+hfsample:e=>{stopAudio();const au=new Audio('audio/guide/'+e.dataset.v+'/sample.m4a');audioEl=au;au.play().catch(()=>toast('Couldn’t play the sample'));log('hf-sample',{v:e.dataset.v})},
+
 stub:e=>{toast(e.dataset.v)},
 hbegin:e=>{const nm=($('#tname')||{}).value||'';H={sid:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),tester:nm.trim().slice(0,40),mode:'observe',started:Date.now(),ti:0,tasks:[],answers:{},events:[],finished:false,cur:null};S=DEF();dbRef=window.__db?window.__db.doc('sessions/'+H.sid):null;log('begin',{mode:H.mode});persistRemote();root('fr-welcome')},
 hend:e=>{const a=H.answers;const k=e.dataset.k;a.confusing=$('#e1').value;a.liked=$('#e2').value;a.missing=$('#e3').value;a[k]=e.dataset.v;R()},
 hfinish:()=>{const a=H.answers;a.confusing=$('#e1').value;a.liked=$('#e2').value;a.missing=$('#e3').value;H.finished=true;log('finish');persistRemote();root('h-thanks');wq.then(()=>{if(cur().n==='h-thanks')R()})},
 hcopy:()=>{const txt=JSON.stringify(pack());(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{$('#hcopied').textContent='Copied. Now paste it into WhatsApp or an email.'},()=>{$('#hcopied').textContent='Copying isn’t available here.'})},
 hexplore:()=>{H.finished=false;root(S.setup.done?'today':'fr-welcome')},
-tools:()=>sheet(`<h3>Test tools</h3><button class=btn data-a=tl data-v=lock>Show the lock screen with a reminder</button><button class=btn data-a=tl data-v=day>Pretend a day has passed</button><button class=btn data-a=tl data-v=week>Pretend a week has passed</button><button class=btn data-a=tl data-v=fr>Start setup again</button><button class=btn data-a=tl data-v=reset>Clear everything</button>`),
-tl:e=>{const v=e.dataset.v;closeOv();log('tool',{v});if(v==='lock'){S.setup.done=true;S.pendingNotif=true;root('lock')}else if(v==='day'){S.dayOffset++;R();toast('It’s now the next day')}else if(v==='week'){S.dayOffset+=7;R();toast('A week has passed')}else if(v==='fr'){S.setup.done=false;root('fr-welcome')}else if(v==='reset'){S=DEF();root('fr-welcome')}}
+tools:()=>sheet(`<h3>Test tools</h3><button class=btn data-a=tl data-v=lock>Show the lock screen with a reminder</button><button class=btn data-a=tl data-v=day>Pretend a day has passed</button><button class=btn data-a=tl data-v=week>Pretend a week has passed</button><button class=btn data-a=tl data-v=fr>Start setup again</button><button class=btn data-a=tl data-v=reset>Clear everything</button>${S.supporter?'<button class=btn data-a=tl data-v=unsup>Stop being a Supporter</button>':''}`),
+tl:e=>{const v=e.dataset.v;closeOv();log('tool',{v});if(v==='lock'){S.setup.done=true;S.pendingNotif=true;root('lock')}else if(v==='day'){S.dayOffset++;R();toast('It’s now the next day')}else if(v==='week'){S.dayOffset+=7;R();toast('A week has passed')}else if(v==='fr'){S.setup.done=false;root('fr-welcome')}else if(v==='reset'){S=DEF();root('fr-welcome')}else if(v==='unsup'){S.supporter=false;R();toast('You’re no longer a Supporter in this test')}}
 };
 let lpFired=false,lpT=0;
 const phone=$('#phone');
