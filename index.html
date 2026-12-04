@@ -657,7 +657,7 @@ return {full:1,body:`<div class=top style="border:0"><button class=ib data-a=hfe
 <button class="btn pri huge" data-a=hfpause data-l="${h.paused?'Resume':'Pause'} hands-free">${h.paused?I.play+' Resume':I.pause+' Pause'}</button>
 <button class="btn ghost" data-a=hfend data-l="End hands-free">End</button></div>`}};
 function hfOptsHTML(){const sup=!!S.supporter;const o=hfOpt();const lock=d=>sup||d?'':' <span class=rec>Supporters</span>';const mark=on=>on?'● ':'○ ';
-return `<div class=sec>Voice</div><div class=list>${GVOICES.map((v,i)=>`<div class=vopt><button class="opt${o.voice===v.id?' on':''}" data-a=hfvoice data-v=${v.id} aria-pressed="${o.voice===v.id}">${mark(o.voice===v.id)}${esc(v.name)}${lock(i===0)}<span class=d style="display:block;font-weight:400;font-size:13px;color:var(--muted)">${esc(v.desc)}${i===0?' · free':''}</span></button><button class=ib data-a=hfsample data-v=${v.id} aria-label="Hear ${esc(v.name)}">${I.play}</button></div>`).join('')}</div>${GVOICES.length<2?'<p class=small>More voices for Supporters are coming soon.</p>':''}
+return `<div class=sec>Voice</div><div class=list>${GVOICES.map((v,i)=>`<div class=vopt><button class="opt${o.voice===v.id?' on':''}" data-a=hfvoice data-v=${v.id} aria-pressed="${o.voice===v.id}">${mark(o.voice===v.id)}${esc(v.name)}${lock(i===0)}<span class=d style="display:block;font-weight:400;font-size:13px;color:var(--muted)">${esc(v.desc)}${i===0?' · free':''}</span></button><button class=ib data-a=hfsample data-v=${v.id} aria-label="Hear ${esc(v.name)}">${I.play}</button></div>`).join('')}</div>${GVOICES.length<2?`<p class=small style="margin:14px 0 4px"><b>Coming soon for Supporters</b>: higher-quality voices, chosen for reading Scripture and praying slowly.</p><div class=list>${SOON_VOICES.map(([n,d])=>`<div class=vopt><button class=opt data-a=hfsoon data-v="${esc(n)}" style="opacity:.7">${esc(n)} <span class=rec>Coming soon</span><span class=d style="display:block;font-weight:400;font-size:13px;color:var(--muted)">${esc(d)}</span></button></div>`).join('')}</div>`:''}
 <div class=sec>Length</div><div class=list>${Object.entries(LENS).map(([k,[n,d]])=>`<div class=vopt><button class="opt${o.len===k?' on':''}" data-a=hflen data-v=${k} aria-pressed="${o.len===k}">${mark(o.len===k)}${n}${lock(k==='std')}<span class=d style="display:block;font-weight:400;font-size:13px;color:var(--muted)">${d}${k==='std'?' · free':''}</span></button></div>`).join('')}</div>`}
 const hfIntroText=sup=>sup?'Thank you for supporting Remain in Me. Choose how long your hands-free meditation is.':'Hands-free meditation is free for everyone, at the standard length. Supporters can choose a shorter or longer session.';
 SCR['set-hf']=()=>{const sup=!!S.supporter;return {t:'Hands-free',tabs:1,body:`<p class=small style="margin-top:12px">${hfIntroText(sup)}</p>${hfOptsHTML()}
@@ -711,7 +711,7 @@ return {tabs:1,hideTop:1,body:b}};
 SCR.add=p=>{const l=addList();return {t:l?'Add to '+l.name:'Add verses',tabs:1,body:`${l?`<p class=small style="margin:6px 0 8px">Verses you add go into this list and into My verses. Tap Done when you’re finished.</p>`:'<p class=small>Discover is the easiest place to start.</p>'}${addRows('add')}`}};
 SCR.discover=p=>{const i=p.i||0,kept=p.k||0,list=D.discover;const fr=p.c==='fr';
 if(i>=list.length||p.end)return {t:'Discover',full:fr,tabs:!fr,body:`<div class=${fr?'fr':''}><div class=grow></div><div class=mark>✓</div><h1 class=center style="font-size:26px">You kept ${kept} verse${kept===1?'':'s'}</h1><p class=center>${kept?(addList()?`They’re in “${esc(addList().name)}” and My verses.`:'They\'re in My verses.'):'You can add verses any time.'}</p><div class=grow></div><button class="btn pri huge" data-a=discdone data-c="${fr?'fr':''}">Continue</button></div>`};
-const r=list[i];return {t:'Discover',full:fr,tabs:!fr,body:`${fr?`<div class=top style="border:0"><button class=ib data-a=discdone data-c=fr aria-label="Close and go back to setup" data-l="Close discover">${I.close}</button><span class=tt>Discover</span><span></span></div>`:''}<div class=${fr?'fr':''} ${fr?'style="padding-top:4px"':''}><div class=dcount><span>${i+1} of ${list.length}</span><span>${kept} kept</span></div>
+const r=list[i];return {t:'Discover',full:fr,tabs:!fr,body:`${fr?`<div class=top style="border:0"><button class=ib data-a=discdone data-c=fr aria-label="Close and go back to setup" data-l="Close discover">${I.close}</button><span class=tt>Discover</span><span></span></div>`:''}<div class=${fr?'fr':''} ${fr?'style="padding-top:4px"':''}><div class=dcount><span>${(p.h||[]).length?`<button class=lnk data-a=discprev data-l="Discover previous" style="border:0;background:none;padding:0 8px 0 0;font:inherit;font-weight:600;color:var(--ink);min-height:36px;cursor:pointer">‹ Previous</button>`:''}${i+1} of ${list.length}</span><span>${kept} kept</span></div>
 <div class=dcard id=dcard><p class="verse${T(r).length<150?' lg':''}" style="margin-top:auto">${esc(T(r))}</p><p class=ref style="margin-bottom:auto">${esc(r)}</p></div>
 <div class=grid2 style="margin-top:12px"><button class="btn huge" data-a=disc data-v=0 data-l="Skip">Skip</button><button class="btn pri huge" data-a=disc data-v=1 data-l="Keep">Keep</button></div>
 <p class="small center">Or swipe: right to keep, left to skip.</p>
@@ -730,6 +730,10 @@ return {t:l.name,tabs:1,body:`<h1 class=big style="font-size:28px">${esc(l.name)
 ${l.refs.length?`${l.refs.length>1?`<button class="btn" data-a=vgo data-q="my:${l.id}" style="margin-top:8px">${I.cards} Go through them</button>`:''}<div class=list>${l.refs.map(r=>vrow(r,'verse',`data-q="my:${l.id}"`)).join('')}</div>`:'<div class=card><b>No verses in this list yet</b><p class=muted>Add verses you already have, or find new ones.</p></div>'}
 <button class="btn" data-a=listwidget data-i=${l.id}>${used?'✓ Used for Today’s verse':'Use this list for Today’s verse'}</button><button class="btn ghost" data-a=listdel data-i=${l.id}>Delete list</button>`}};
 SCR.settings=()=>({tabs:1,hideTop:1,body:`<h1 class=big>Settings</h1>
+${H?`<div class=sec>Test version</div>
+<button class=rowlink data-a=hcomment data-l="Tester comment"><span>Leave a comment<span class=d>Anything confusing, helpful or missing</span></span><span class=chev>${I.chev}</span></button>
+<button class=rowlink data-a=tools><span>Test tools<span class=d>Pretend a day or week has passed, start again</span></span><span class=chev>${I.chev}</span></button>
+<button class=rowlink data-a=go data-s=h-end data-l="Finish test"><span>I'm done: a few last questions<span class=d>Optional, about a minute</span></span><span class=chev>${I.chev}</span></button>`:''}
 <div class=sec>Your app</div>
 <button class=rowlink data-a=go data-s=set-name data-l="Your name"><span>Your name<span class=d>${S.name?esc(S.name):'So the app can greet you'}</span></span><span class=chev>${I.chev}</span></button>
 <button class=rowlink data-a=go data-s=set-today data-l="Today's verse"><span>Today’s verse<span class=d>${esc(srcLine())}</span></span><span class=chev>${I.chev}</span></button>
@@ -744,10 +748,7 @@ SCR.settings=()=>({tabs:1,hideTop:1,body:`<h1 class=big>Settings</h1>
 <div class=sec>More</div>
 <button class=rowlink data-a=stub data-v="In the app, this saves a file of your verses and notes."><span>Export my verses and notes</span><span class=chev>${I.chev}</span></button>
 <button class=rowlink data-a=go data-s=about data-l="About"><span>About Remain in Me<span class=d>Why it exists, why we do what we do, credits</span></span><span class=chev>${I.chev}</span></button>
-${H?`<div class=sec>Test version</div>
-<button class=rowlink data-a=hcomment data-l="Tester comment"><span>Leave a comment<span class=d>Anything confusing, helpful or missing</span></span><span class=chev>${I.chev}</span></button>
-<button class=rowlink data-a=tools><span>Test tools<span class=d>Pretend a day or week has passed, start again</span></span><span class=chev>${I.chev}</span></button>
-<button class=rowlink data-a=go data-s=h-end data-l="Finish test"><span>I'm done: a few last questions<span class=d>Optional, about a minute</span></span><span class=chev>${I.chev}</span></button>`:''}`});
+`});
 SCR['set-voice']=()=>{const vs=phoneVoices();const pv=phoneVoice();const hum=S.voice==='human';
 return {t:'Read aloud',tabs:1,body:`<p class=small style="margin-top:12px">Choose the voice that reads verses to you.</p>${whyLink('aloud')}
 <div class=list><div class=vopt><button class="opt${hum?' on':''}" data-a=voicepick data-v=human aria-pressed="${hum}">${hum?'● ':'○ '}A real voice: Bob Souer<span class=d style="display:block;font-weight:400;font-size:13px;color:var(--muted)">A professional narrator reading the Berean Standard Bible. Free for everyone.</span></button><button class=ib data-a=vsample data-v=human aria-label="Play a sample">${I.play}</button></div>
@@ -844,7 +845,7 @@ persistLocal();placeToast()}
 let bT=[];function repPaint(){const c=$('#bcount');if(c)c.textContent=M.rc>=3?'✓ Three times. Go on when you’re ready.':'Say it… '+(M.rc+1)+' of 3';document.querySelectorAll('.rdots i').forEach((x,i)=>x.classList.toggle('on',i<M.rc));const b=document.querySelector('[data-a=rsaid]');if(b)b.disabled=M.rc>=3}
 function breathe(){bT.forEach(clearTimeout);bT=[];const el=$('#breath');if(!el)return;const cyc=()=>{if(!$('#breath')||M.rc>=3){repPaint();return}el.classList.add('in');bT.push(setTimeout(()=>{el.classList.remove('in');bT.push(setTimeout(()=>{if(!$('#breath'))return;M.rc=Math.min(3,M.rc+1);repPaint();cyc()},3000))},3000))};repPaint();cyc()}
 function bindSwipe(){const el=$('#dcard');if(!el)return;let x0=null,dx=0;el.onpointerdown=e=>{x0=e.clientX;dx=0;el.setPointerCapture(e.pointerId)};el.onpointermove=e=>{if(x0===null)return;dx=e.clientX-x0;el.style.transform=`translateX(${dx}px) rotate(${dx/30}deg)`};el.onpointerup=()=>{if(x0===null)return;x0=null;el.style.transform='';if(Math.abs(dx)>80){log('swipe',{dir:dx>0?'keep':'skip'});disc(dx>0)}}}
-function disc(keep){const p=cur();const r=D.discover[p.i||0];const prev={i:p.i||0,k:p.k||0};if(keep)addVerse(r,'discover');p.i=(p.i||0)+1;p.k=(p.k||0)+(keep?1:0);R();if(!keep)toast('Skipped',()=>{p.i=prev.i;p.k=prev.k;R()})}
+function disc(keep){const p=cur();const r=D.discover[p.i||0];const l=addList();const wasSaved=isSaved(r),wasInList=!!(l&&l.refs.includes(r));if(keep)addVerse(r,'discover');p.h=(p.h||[]).concat([{i:p.i||0,k:p.k||0,r,keep,wasSaved,wasInList}]);p.i=(p.i||0)+1;p.k=(p.k||0)+(keep?1:0);R()}
 
 /* actions */
 let addTo=null;const addList=()=>addTo&&S.lists.find(l=>l.id===addTo);
@@ -895,6 +896,8 @@ const once=()=>{if(tok!==repTok)return;const el=$('#breath');if(el)el.classList.
 if(M.rc<3)bT.push(setTimeout(once,5000));else{M.repAudio=false;const b=$('#repspk');if(b){b.innerHTML=I.speak;b.setAttribute('aria-label','Hear it three times, with a pause between')}}})};once()}
 /* hands-free meditation */
 let HF=null;
+// placeholder voices shown as 'coming soon' in the test build
+const SOON_VOICES=[['Daniel','Warm and steady · American, male'],['Esther','Gentle and clear · British, female'],['Samuel','Calm and deep · American, male'],['Lydia','Bright and kind · Australian, female'],['Grace','Soft and slow · American, female']];
 const LENS={short:['Short','about 2 min'],std:['Standard','about 4 min'],long:['Long','about 8 min']};
 const isOwn=r=>/\(your text\)$/.test(r||'');
 function hfOpt(){const o=S.hf||{};const sup=!!S.supporter;const v=sup&&GVOICES.some(x=>x.id===o.voice)?o.voice:GV0;return {voice:v,len:sup&&LENS[o.len]?o.len:'std'}}
@@ -939,7 +942,7 @@ if(it.verse){if(it.n){h.n=it.n;R()}return playVerse(r,null,next)}
 if(it.wait){h.t=setTimeout(next,it.wait);return}
 if(it.end)hfFinish()}
 function hfHalt(){const h=HF;if(!h)return;h.tok++;clearTimeout(h.t);stopAudio();try{if(h.wake)h.wake.release()}catch(x){}HF=null}
-function hfFinish(){const h=HF;hfHalt();if(h.kind==='list'){log('hf-list-done',{n:h.refs.length,ms:Date.now()-h.t0});back();toast('You heard all '+h.refs.length+' verses');return}
+function hfFinish(){const h=HF;hfHalt();if(h.kind==='list'){log('hf-list-done',{n:h.refs.length,ms:Date.now()-h.t0});back();return}
 const r=h.ref;M={ref:r,origin:'handsfree',step:MSTEPS.length-1,sel:[],note:'',rc:3,t0:h.t0};S.medDone=true;S.hfCount=(S.hfCount||0)+1;markStep('med',r);log('hf-done',{ms:Date.now()-h.t0,len:h.opt.len,voice:h.opt.voice,n:S.hfCount});rep('med-done')}
 if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{if(cur().n==='set-voice')R()};
 const A={
@@ -960,8 +963,8 @@ godeeper:e=>deepOpen(e.dataset.r,e.dataset.i!=null?+e.dataset.i:null),
 dstep:e=>{if(!DP)return;const j=DP.i+ +e.dataset.d;if(j<0||j>=DEEPER.length)return;const ta=$('#dnote');if(ta)DP.drafts[DP.i]=ta.value;DP.i=j;log('deeper-step',{i:j});deepR()},
 dsave:()=>{const ta=$('#dnote');const t=(ta&&ta.value||'').trim();if(!t){if(ta)ta.focus();return}const n={id:Date.now()+'',ref:DP.r,text:t,at:Date.now(),q:DEEPER[DP.i]};S.notes.push(n);DP.saved[DP.i]=n;DP.drafts[DP.i]='';log('note',{via:'deeper',i:DP.i});R();deepR()},
 noteopen:e=>{const n=S.notes.find(x=>x.id===e.dataset.id);if(n)noteEdit(n,e.dataset.from||'')},
-notedone:()=>{const ne=neSave();if(!ne)return closeOv();R();neBack(ne,ne.n?ne.n.ref:'');if(ne.ch)toast('Changes saved')},
-noteverse:e=>{const ne=neSave();closeOv();A.go({dataset:{s:'verse',r:e.dataset.r}});if(ne&&ne.ch)toast('Changes saved')},
+notedone:()=>{const ne=neSave();if(!ne)return closeOv();R();neBack(ne,ne.n?ne.n.ref:'');},
+noteverse:e=>{const ne=neSave();closeOv();A.go({dataset:{s:'verse',r:e.dataset.r}});},
 notedel:()=>{const ne=flags.ne;flags.ne=null;const i=ne?S.notes.findIndex(x=>x.id===ne.id):-1;if(i<0)return closeOv();const n=S.notes[i];S.notes.splice(i,1);if(M&&M.savedNote===n)M.savedNote=null;if(M&&M.savedPrayer===n)M.savedPrayer=null;log('note-del');R();neBack(ne,n.ref);toast(n.kind==='prayer'?'Prayer deleted':'Note deleted',()=>{S.notes.splice(Math.min(i,S.notes.length),0,n);R();if($('#nlist'))$('#nlist').innerHTML=notesList(($('#nsearch')||{}).value||'')})},
 nfilt:e=>{flags.nf=e.dataset.f;log('notes-filter',{f:flags.nf});$('#nlist').innerHTML=notesList(($('#nsearch')||{}).value||'')},
 mpast:()=>{M.past=!M.past;log('med-past',{open:M.past});flags.keepScroll=1;R()},
@@ -980,13 +983,13 @@ vgo:e=>{const q=e.dataset.q;let refs=seqRefs(q).slice();if(e.dataset.sh){for(let
 more:e=>{const r=e.dataset.r;sheet(`<h3>${esc(r)}</h3><button class=btn data-a=hf data-r="${esc(r)}" data-l="Hands-free meditation" style="flex-direction:column;gap:0">Hands-free meditation<span class=small style="font-weight:400">Audio only, about 4 min. For a drive or a walk.</span></button><button class=btn data-a=addnote data-r="${esc(r)}">Add a note</button>${S.lists.length?`<button class=btn data-a=tolist data-r="${esc(r)}">Add to a list</button>`:''}${isWk(r)?'':`<button class=btn data-a=wk data-r="${esc(r)}">Make it my weekly verse</button>`}${!S.weekly&&widgetRef(0)!==r?`<button class=btn data-a=pintoday data-r="${esc(r)}">Make it today’s verse</button>`:''}${carryMenu(r)}<button class=btn data-a=copy data-r="${esc(r)}">Copy text</button>${isPassage(r)?`<button class=btn data-a=wvpick data-r="${esc(r)}">Choose the verse for your widget</button>`:''}${isSaved(r)?`<button class=btn data-a=unsave data-r="${esc(r)}">Remove from My verses</button>`:''}<button class="btn ghost" data-a=closeov>Cancel</button>`)},
 copy:e=>{const r=e.dataset.r;closeOv();const txt=`${T(r)} (${r}, BSB)`;(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Copied'),()=>toast('Copy isn’t available here'))},
 bsb:()=>sheet(`<h3>Berean Standard Bible (BSB)</h3><p>A modern, accurate and readable translation. It has been dedicated to the public domain, so it's free for everyone to use and share.</p><p class=small>Remain in Me also offers the King James Version and the World English Bible.</p><button class="btn pri" data-a=closeov>OK</button>`),
-save:e=>{const r=e.dataset.r;if(isSaved(r)){const i=S.my.findIndex(m=>m.ref===r);const it=S.my.splice(i,1)[0];R();toast('Removed from My verses',()=>{S.my.splice(i,0,it)});return}addVerse(r,'save');log('save');if(S.lists.length){sheet(`<h3>Saved to My verses</h3><p>Also add it to a list?</p><div class=pills>${S.lists.map(l=>`<button class="pill${l.refs.includes(r)?' on':''}" data-a=listtoggle data-i=${l.id} data-r="${esc(r)}">${esc(l.name)}</button>`).join('')}</div><button class="btn pri" data-a=closeov>Done</button>`);R();return}R();toast('Saved to My verses')},
+save:e=>{const r=e.dataset.r;if(isSaved(r)){const i=S.my.findIndex(m=>m.ref===r);const it=S.my.splice(i,1)[0];R();toast('Removed from My verses',()=>{S.my.splice(i,0,it)});return}addVerse(r,'save');log('save');if(S.lists.length){sheet(`<h3>Saved to My verses</h3><p>Also add it to a list?</p><div class=pills>${S.lists.map(l=>`<button class="pill${l.refs.includes(r)?' on':''}" data-a=listtoggle data-i=${l.id} data-r="${esc(r)}">${esc(l.name)}</button>`).join('')}</div><button class="btn pri" data-a=closeov>Done</button>`);R();return}R()},
 unsave:e=>{closeOv();A.save(e)},
 listtoggle:e=>{const l=S.lists.find(x=>x.id===e.dataset.i),r=e.dataset.r;const i=l.refs.indexOf(r);if(i>=0)l.refs.splice(i,1);else l.refs.push(r);const on=e.classList.toggle('on');const ck=e.querySelector('.ck');if(ck)ck.textContent=on?'✓':'';persistLocal()},
 tolist:e=>{const r=e.dataset.r;sheet(`<h3>Add to a list</h3><div class=pills>${S.lists.map(l=>`<button class="pill${l.refs.includes(r)?' on':''}" data-a=listtoggle data-i=${l.id} data-r="${esc(r)}">${esc(l.name)}</button>`).join('')}</div><button class="btn pri" data-a=closeov>Done</button>`)},
 wk:e=>{const r=e.dataset.r;closeOv();if(isWk(r))return root('today');if(!S.weeklyLevel){wkSheet(r,'steady','start');return}startWeek(r,S.weeklyLevel)},
 wkpick:e=>{const d=e.dataset;wkSheet(d.r,d.v,d.m)},
-wkgo:e=>{const d=e.dataset;closeOv();if(d.m==='change'){S.weekly.level=d.v;S.weeklyLevel=d.v;R();toast('Level changed to '+LEVELS.find(l=>l[0]===d.v)[1]);return}startWeek(d.r,d.v)},
+wkgo:e=>{const d=e.dataset;closeOv();if(d.m==='change'){S.weekly.level=d.v;S.weeklyLevel=d.v;R();return}startWeek(d.r,d.v)},
 wlevel:()=>wkSheet(null,S.weekly.level,'change'),
 why:e=>{const k=(e&&e.dataset&&e.dataset.k)||'weekly';const w=WHYS[k];log('why',{key:k});sheet(`<h3>${esc(w.t)}</h3><p>${esc(w.s)}</p>${whyVerse(k)}<button class="btn pri" data-a=closeov>OK</button>`)},
 wstep:e=>{const d=+(e.dataset.d||Math.min(wkDay(),7));actDay=d;const s=STEPS[S.weekly.level][d-1],r=S.weekly.ref;log('wstep',{d,today:d===Math.min(wkDay(),7)});if(s[0]==='ctx'){go('reader',{r})}else if(s[0]==='med')openMed(r,'weekly');else if(s[0]==='pray')go('pray',{r});else if(s[0]==='mem')go('memorise',{r,st:2});else if(s[0]==='say')go('memorise',{r,st:3});else if(s[0]==='look')go('lookback',{r});else{markStep();actDay=null;R();toast(d===Math.min(wkDay(),7)?'Done for today':'Day '+d+' done')}},
@@ -998,11 +1001,11 @@ praydone:e=>{const r=e.dataset.r;const t=($('#pnote')||{}).value||'';if(t.trim()
 wvpick:e=>{const r=e.dataset.r;const s=splitRef(r);const cur=wVerse(r);const vs=[];for(let v=s.v1;v<=s.v2;v++)vs.push(v);sheet(`<h3>Choose the verse for your widget</h3><p class=small>The lock screen has room for one verse. The large home screen widget shows the whole passage.</p>${vs.map(v=>`<button class="opt${v===cur?' on':''}" data-a=wvset data-r="${esc(r)}" data-v=${v} aria-pressed="${v===cur}">${v===cur?'✓ ':''}Verse ${v}<span style="display:block;font-weight:400;font-size:14px;opacity:.85;font-family:ui-serif,Georgia,serif">${esc(lead(verseText(r,v)||'Loading…'))}</span></button>`).join('')}`,false,`<button class="btn ghost" data-a=closeov>Cancel</button>`)},
 wvset:e=>{const r=e.dataset.r,v=+e.dataset.v;S.wv=S.wv||{};S.wv[r]=v;log('widget-verse',{v});closeOv();R();toast('Your widget will show verse '+v)},
 mverse:e=>{const p=cur();p.v=e.dataset.v?+e.dataset.v:undefined;p.rev=[];log('mem-verse',{v:p.v||'all'});R()},
-pintoday:e=>{const r=e.dataset.r;closeOv();const prev=S.pin;S.pin={d:dayNum(),r};log('pin-today');R();toast('This is today’s verse, on Today and your widget. Tomorrow a new one comes.',()=>{S.pin=prev})},
+pintoday:e=>{const r=e.dataset.r;closeOv();const prev=S.pin;S.pin={d:dayNum(),r};log('pin-today');R();toast('Today’s verse until tomorrow',()=>{S.pin=prev})},
 adddone:()=>{if(addList())afterAdd();else back()},
 rdone:e=>{const r=e.dataset.r;if(isWk(r))markStep('ctx',r);log('reader-done');back()},
 notesheet:e=>{const r=e.dataset.r;const ns=notesFor(r);sheet(`<div class=shead><h3>Your notes and prayers</h3><button class=sdone data-a=closeov data-l="Close notes">Done</button></div><p class=small>${esc(r)} · tap one to change or delete it</p>${ns.map(n=>noteHTML(n,'sheet')).join('')}`,false,`<button class=btn data-a=addnote data-r="${esc(r)}">Add a note</button><button class="btn pri" data-a=closeov>Close</button>`)},
-lbsave:e=>{const t=($('#lbnote')||{}).value||'';if(!t.trim())return;S.notes.push({id:Date.now()+'',ref:e.dataset.r,text:t.trim(),at:Date.now(),q:LOOKQ});log('note',{via:'lookback'});R();toast('Saved with the verse')},
+lbsave:e=>{const t=($('#lbnote')||{}).value||'';if(!t.trim())return;S.notes.push({id:Date.now()+'',ref:e.dataset.r,text:t.trim(),at:Date.now(),q:LOOKQ});log('note',{via:'lookback'});R()},
 prayadd:e=>{const r=e.dataset.r;const t=($('#pnote')||{}).value||'';if(!t.trim())return;S.notes.push({id:Date.now()+'',ref:r,text:t.trim(),at:Date.now(),kind:'prayer'});log('note',{via:'pray-add'});R()},
 wkopen:()=>{const p=cur();const t=$('.wktoggle'),y=t?t.getBoundingClientRect().top:0;p.wo=!p.wo;log('week-toggle',{open:p.wo});flags.keepScroll=1;R();const n=$('.wktoggle'),sc=$('.scr');if(t&&n&&sc)sc.scrollTop+=n.getBoundingClientRect().top-y},
 wend:()=>{closeOv();const prev=S.weekly;if(!prev)return;if(dayNum()>prev.start)pastWeek();S.weekly=null;S.pin=null;log('weekly-end');R();toast('Back to a new verse each day',()=>{S.weekly=prev;if(S.pastWeeks.length&&S.pastWeeks[S.pastWeeks.length-1].ref===prev.ref)S.pastWeeks.pop()})},
@@ -1022,12 +1025,14 @@ repmode:e=>{M.repWhole=e.dataset.v==='1';log('repeat-mode',{whole:M.repWhole});R
 repplay:()=>repPlay(),
 hf:e=>{closeOv();hfStart(e.dataset.r)},
 hfgo:e=>{closeOv();hfStart(e.dataset.r,1)},
+discprev:()=>{const p=cur();const h=(p.h||[]).pop();if(!h)return;if(h.keep){if(!h.wasSaved)S.my=S.my.filter(m=>m.ref!==h.r);const l=addList();if(l&&!h.wasInList)l.refs=l.refs.filter(x=>x!==h.r)}p.i=h.i;p.k=h.k;log('disc-prev');R()},
+hfsoon:e=>{log('hf-voice-soon',{v:e.dataset.v});toast(e.dataset.v+' is coming soon for Supporters')},
 hfagain:e=>{log('hf-again');if(cur().n==='med-done')nav.pop();hfStart(e.dataset.r,1)},
 hfopts:e=>{log('hf-opts',{from:HF?'player':'intro'});hfOptsSheet(e.dataset.r||(OPTS&&OPTS.r))},
 hfpause:()=>{const h=HF;if(!h)return;if(h.paused){h.paused=false;h.tok++;log('hf-resume');R();hfRun()}else{h.paused=true;h.tok++;clearTimeout(h.t);stopAudio();log('hf-pause',{step:h.st});R()}},
 hfend:()=>{if(HF)log('hf-quit',{kind:HF.kind,step:HF.st,sv:HF.sv});hfHalt();back()},
-namesave:()=>{const v=(($('#nmin')||{}).value||'').trim().slice(0,30);S.name=v;log('name',{set:!!v});back();toast(v?'Thanks, '+v:'Name removed')},
-nameclear:()=>{S.name='';log('name',{set:false});back();toast('Name removed')},
+namesave:()=>{const v=(($('#nmin')||{}).value||'').trim().slice(0,30);S.name=v;log('name',{set:!!v});back()},
+nameclear:()=>{S.name='';log('name',{set:false});back()},
 rsaid:()=>{bT.forEach(clearTimeout);M.rc=Math.min(3,(M.rc||0)+1);log('repeat-said',{n:M.rc});const el=$('#breath');if(el)el.classList.remove('in');repPaint();if(M.rc<3)bT.push(setTimeout(breathe,600))},
 mfinish:()=>{bT.forEach(clearTimeout);saveMedNote();S.medDone=true;log('med-done',{origin:M.origin});markStep('med',M.ref);rep('med-done')},
 mclose:()=>{log('med-quit',{step:M.step});bT.forEach(clearTimeout);const had=saveMedNote();back();if(had)toast('What you wrote is saved with the verse')},
@@ -1045,7 +1050,7 @@ addone:e=>{const r=e.dataset.r;const l=addList();if(l){if(l.refs.includes(r))l.r
 frseasonsdone:()=>{nav=[{n:'fr-yours'}];R()},
 typemode:e=>{const p=cur();p.paste=e.dataset.v==='1';R()},
 typeadd:e=>{const refs=JSON.parse($('#tadd').dataset.refs||'[]');let n=0;refs.forEach(r=>{if(addVerse(r,'type'))n++});log('typed',{added:n,errors:+($('#tadd').dataset.errs||0)});if(e.dataset.c==='fr'){root('fr-yours');toast(n+' verse'+(n===1?'':'s')+' added')}else{afterAdd();toast(n+' verse'+(n===1?'':'s')+' added'+(lastAddName?' to “'+lastAddName+'”':''),()=>{S.my=S.my.filter(m=>!refs.includes(m.ref))})}},
-pasteadd:e=>{const ref=$('#pref').value.trim(),t=$('#ptext').value.trim();if(!ref||!t){toast('Add a reference and the verse text');return}const key=ref+' (your text)';S.custom[key]=t;addVerse(key,'paste');log('pasted');if(e.dataset.c==='fr')root('fr-yours');else afterAdd();toast('Verse added')},
+pasteadd:e=>{const ref=$('#pref').value.trim(),t=$('#ptext').value.trim();if(!ref||!t){toast('Add a reference and the verse text');return}const key=ref+' (your text)';S.custom[key]=t;addVerse(key,'paste');log('pasted');if(e.dataset.c==='fr')root('fr-yours');else afterAdd()},
 newlist:()=>{sheet(`<h3>New list</h3><p class=small>For example: For my family, a sermon series, verses to learn.</p><input type=text id=lname placeholder="List name" autocomplete=off><button class="btn pri" data-a=mklist>Create list</button>`);setTimeout(()=>{const t=$('#lname');if(t)t.focus()},50)},
 mklist:()=>{const n=$('#lname').value.trim();if(!n)return;const l={id:'l'+Date.now(),name:n,refs:[]};S.lists.push(l);closeOv();log('list-new');go('list',{i:l.id});A.listaddmenu({dataset:{i:l.id}})},
 listaddmenu:e=>{const l=S.lists.find(x=>x.id===e.dataset.i);sheet(`<h3>Add verses to “${esc(l.name)}”</h3><button class=rowlink data-a=listadd data-i=${l.id} ${S.my.length?'':'disabled'}><span>From My verses<span class=d>${S.my.length?'Tick the ones you already have':'You haven’t saved any verses yet'}</span></span><span class=chev>${I.chev}</span></button><button class=rowlink data-a=listfind data-i=${l.id}><span>Find new verses<span class=d>Discover, by need, by season, or type them in</span></span><span class=chev>${I.chev}</span></button>`,false,`<button class="btn ghost" data-a=closeov>Not now</button>`)},
