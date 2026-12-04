@@ -151,6 +151,16 @@ label.f{display:block;font-weight:600;margin:12px 0 6px}
 .words{font-family:"New York",ui-serif,Georgia,serif;font-size:22px;line-height:1.7}
 .breath{width:48px;height:48px;border-radius:50%;border:2px solid var(--ink);margin:14px auto 6px;transform:scale(.6);transition:transform 3s ease-in-out}
 .breath.in{transform:scale(1)}
+.mspk{display:inline-grid;width:36px;height:36px;vertical-align:middle;color:var(--muted);margin:-8px 0 -8px 2px}
+.mspk svg{width:20px;height:20px}
+.mspk.big{display:grid;margin:6px auto 0;width:44px;height:44px;color:var(--ink)}
+.mspk.big svg{width:24px;height:24px}
+.hf{flex:1;display:flex;flex-direction:column;padding:8px 20px 20px;overflow-y:auto}
+.hf .mprog{cursor:default}
+.hf .grow{flex:1}
+.hfst{font-size:30px;font-weight:700;text-align:center;margin:18px 0 2px}
+.hf .verse{text-align:center}
+.hf .ref{text-align:center}
 @media (prefers-reduced-motion:reduce){.breath{transition:none;transform:none}}
 .memw{font-family:"New York",ui-serif,Georgia,serif;font-size:22px;line-height:1.8}
 .memw button{border:0;background:var(--fill);border-radius:6px;padding:0 4px;margin:0 1px;cursor:pointer;font:inherit;color:var(--muted)}
@@ -334,6 +344,7 @@ plus:'<svg class=ico viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
 prev:'<svg class=ico viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
 next:'<svg class=ico viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
 play:'<svg class=ico viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>',
+pause:'<svg class=ico viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></svg>',
 stop:'<svg class=ico viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>',
 carry:'<svg class=ico viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M10 9h4M10 12h4"/></svg>',
 cards:'<svg class=ico viewBox="0 0 24 24"><rect x="5" y="6" width="14" height="15" rx="2"/><path d="M8 3h8"/></svg>',
@@ -381,7 +392,7 @@ function vtext(ref){
 const T=ref=>vtext(ref)??'Loading the verse…';
 function spokenRef(ref){const p=splitRef(ref);if(!p)return ref;const b=p.b==='Psalm'?'Psalm '+p.c:p.b+', chapter '+p.c;return b+(p.v2>p.v1?', verses '+p.v1+' to '+p.v2:', verse '+p.v1)}
 
-const DEF=()=>({setup:{done:false,bible:'BSB',reminders:[],notif:null},my:[],lists:[],notes:[],weekly:null,weeklyLevel:null,prevWeekly:null,newWeek:false,known:[],custom:{},dayOffset:0,widgetList:null,pendingNotif:false,voice:'human',voiceName:null,pastWeeks:[],pin:null});
+const DEF=()=>({setup:{done:false,bible:'BSB',reminders:[],notif:null},my:[],lists:[],notes:[],weekly:null,weeklyLevel:null,prevWeekly:null,newWeek:false,known:[],custom:{},dayOffset:0,widgetList:null,pendingNotif:false,voice:'human',voiceName:null,pastWeeks:[],pin:null,name:''});
 const ld=k=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}};
 let S=Object.assign(DEF(),ld('rim-s')||{});
 let H=ld('rim-h');
@@ -407,7 +418,7 @@ function weekInfo(r){const ws=(S.pastWeeks||[]).filter(x=>x.ref===r);if(!ws.leng
 /* logging */
 function log(k,x){if(!H)return;H.events.push(Object.assign({t:Date.now()-H.started,k,s:cur().n},x||{}));if((dbRef||SHEET_URL)&&!autoT)autoT=setTimeout(persistRemote,15000);if(H.events.length>1800)H.events.splice(0,300)}
 const cur=()=>nav[nav.length-1];
-function navChange(){hideToast();stopAudio();speaking=null}
+function navChange(){hideToast();if(HF)hfHalt();repTok++;stopAudio();speaking=null}
 function go(n,p){navChange();nav.push(Object.assign({n},p||{}));log('screen');R()}
 function rep(n,p){navChange();nav[nav.length-1]=Object.assign({n},p||{});log('screen');R()}
 function root(n,p){navChange();addTo=null;nav=[Object.assign({n},p||{})];log('screen');R()}
@@ -517,10 +528,12 @@ const frTop=k=>`<div class=frtop><button class=ib data-a=frback aria-label="Back
 const ADDWAYS=[['discover','Discover','Swipe through well-loved verses: Keep or Skip'],['needs','By need','Peace, strength, hope and more'],['seasons','By season','Grief, a new start, Christmas and more'],['type','Type or paste','Type references, or paste your own translation'],['prompts','Verses you already love','Your life verse, one that carried you through']];
 const addRows=c=>ADDWAYS.map(([s,n,d],i)=>`<button class=rowlink data-a=go data-s=${s} data-c="${c}" data-l="${n}"${i===0?' style="border-color:var(--ink)"':''}><span>${n}${i===0?'<span class=rec>Recommended</span>':''}<span class=d>${d}</span></span><span class=chev>${I.chev}</span></button>`).join('');
 SCR['fr-yours']=()=>({full:1,body:`<div class=fr>${frTop(0)}
-<h1>Make it yours</h1><p>Add verses that mean something to you. Your widget and reminders will show them. Discover is the easiest place to start.</p>
+<h1>Make it yours</h1><p>Choose a few verses that mean something to you. Your widget and reminders will show one each day.</p>
+<p class=small>Not sure yet? We’ll start you with well-loved verses chosen by a pastor. You can add your own any time.</p>
 ${addRows('fr')}
-<div class=frfoot><p class=small style="margin:0 0 6px">${S.my.length?`${S.my.length} verse${S.my.length>1?'s':''} added.`:'You can add verses later too.'}</p>
-<button class="btn ${S.my.length?'pri huge':''}" data-a=go data-s=fr-verse data-l="${S.my.length?'Continue':'Skip for now'}">${S.my.length?'Continue':'Skip for now'}</button></div></div>`});
+<div class=frfoot><p class=small style="margin:0 0 6px">${frCount(S.my.length)}</p>
+${S.my.length?`<button class="btn pri huge" data-a=go data-s=fr-verse data-l="Continue with verses">Continue with ${S.my.length} verse${S.my.length>1?'s':''}</button>`:`<button class=btn data-a=go data-s=fr-verse data-l="Start with pastor's verses">Start with verses chosen by a pastor</button>`}</div></div>`});
+function frCount(n){if(!n)return 'Discover is the easiest place to start.';const v=n+' verse'+(n>1?'s':'');if(n<3)return `Good start: ${v}. Add a few more?`;if(n<8)return `${v}. That’s plenty to begin with. Keep adding, or carry on.`;const every=n<14?`about every ${n} days`:`about every ${Math.round(n/7)} weeks`;return `With ${v}, each one comes round ${every}. Keep adding, or carry on.`}
 SCR['fr-reminders']=p=>{const sel=S.setup.reminders;return {full:1,body:`<div class=fr>${frTop(2)}
 <h1>When would you like a verse?</h1><p>Choose up to 3 times a day. You can change this any time.</p>${whyLink('reminders')}
 ${remEditor()}
@@ -539,7 +552,7 @@ ${p.c==='app'?'<button class="btn pri" data-a=back>Done</button>':'<button class
 
 SCR.today=p=>{rollover();actDay=null;const r=widgetRef(0);const h=new Date().getHours();const g=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
 const wk=!!S.weekly;let label=wk?`Your weekly verse · Day ${Math.min(wkDay(),7)} of 7 · on your widget`:(S.widgetList||S.my.length?'From your verses':"Today's verse")+' · on your widget';
-let b=`<h1 class=big>${g}</h1>`;
+let b=`<h1 class=big>${g}${S.name?', '+esc(S.name):''}</h1>`;
 if(S.newWeek&&wk)b+=`<div class=banner>A new weekly verse has started: <b>${esc(S.weekly.ref)}</b>.<br><button class="btn ghost" style="padding:0;min-height:36px" data-a=keepprev>Keep last week's verse instead</button> <button class="btn ghost" style="padding:0;min-height:36px" data-a=dismissnew>OK</button></div>`;
 b+=vcard(r,{label,origin:'today',lg:1});
 if(wk)b+=weekBox(p&&p.wo);
@@ -588,9 +601,9 @@ const nb=$('.sheetscroll');if(nb)nb.scrollTop=y}
 SCR.pray=p=>{const ps=notesFor(p.r).filter(n=>n.kind==='prayer');const done=p.done;
 return {t:'Pray it',tabs:0,body:`<p class=verse>${esc(T(p.r))}</p><p class=ref>${esc(p.r)}</p>${done?'<p style="font-size:20px;margin:4px 0 0"><b>Amen.</b> Your prayer is saved with this verse.</p>':`<p>Pray this verse back to God in your own words. Start with its words, then make them personal: what you are thankful for, what you need, who you are thinking of.</p>${whyLink('pray')}`}
 ${ps.length?`<div class=sec>Your prayers with this verse</div>${ps.map(n=>noteHTML(n)).join('')}`:''}
-<label class=f for=pnote>${done||ps.length?'Add to your prayer':'Write your prayer (optional)'}</label><textarea id=pnote placeholder="${done?'Anything more?':'Write it down, or just pray'}"></textarea><p class=hint>Tap the microphone on your keyboard to speak instead of type.</p>
+<label class=f for=pnote>${done||ps.length?'Add to your prayer':'Your prayer'}</label><textarea id=pnote placeholder="${done?'Anything more?':'Write it down, or just pray'}"></textarea><p class=hint>Tap the microphone on your keyboard to speak instead of type.</p>
 ${done?`<button class="btn" data-a=prayadd data-r="${esc(p.r)}">Add</button><button class="btn pri" data-a=back data-l="Done praying">Done</button>`:`<button class="btn pri" data-a=praydone data-r="${esc(p.r)}">Amen</button>`}`}};
-SCR.lookback=p=>{const ns=notesFor(p.r).filter(n=>n.at>=(S.weekly?S.weekly.setAt:0));return {t:'Look back',tabs:0,body:`<h1 class=big style="font-size:26px">Your week with ${esc(p.r)}</h1><p class=verse>${esc(T(p.r))}</p><h2 style="font-size:20px;margin:18px 0 6px">${esc(LOOKQ)}</h2><p class=muted style="margin:0 0 8px">Take a moment with it. Write your answer if you’d like to keep it.</p><textarea id=lbnote placeholder="Write your answer, if you want"></textarea><p class=hint>Tap the microphone on your keyboard to speak instead of type.</p><button class=btn data-a=lbsave data-r="${esc(p.r)}">Save my answer</button>${whyLink('reflect')}<div class=sec>Your notes and prayers this week</div>${ns.map(n=>noteHTML(n)).join('')||'<p class=small>No notes this week, and that\'s fine.</p>'}
+SCR.lookback=p=>{const ns=notesFor(p.r).filter(n=>n.at>=(S.weekly?S.weekly.setAt:0));return {t:'Look back',tabs:0,body:`<h1 class=big style="font-size:26px">Your week with ${esc(p.r)}</h1><p class=verse>${esc(T(p.r))}</p><h2 style="font-size:20px;margin:18px 0 6px">${esc(LOOKQ)}</h2><p class=muted style="margin:0 0 8px">Take a moment with it. A few words here help you remember it later.</p><textarea id=lbnote placeholder="A few words to keep, or simply think it over"></textarea><p class=hint>Tap the microphone on your keyboard to speak instead of type.</p><button class=btn data-a=lbsave data-r="${esc(p.r)}">Save my answer</button>${whyLink('reflect')}<div class=sec>Your notes and prayers this week</div>${ns.map(n=>noteHTML(n)).join('')||'<p class=small>No notes this week, and that\'s fine.</p>'}
 <div class=sec>What next?</div><button class="btn pri" data-a=lookdone data-v=stay>Stay with this verse another week</button><button class=btn data-a=lookdone data-v=next>Give me a new verse</button><button class=btn data-a=lookdone data-v=choose>Choose my next verse</button>
 <p class=small style="margin-top:18px">Remain in Me is free. If it helps you, you can <button class="btn ghost" style="display:inline;width:auto;padding:0;min-height:0" data-a=go data-s=support>support it</button>.</p>`}};
 
@@ -601,19 +614,20 @@ function medRuns(){if(!M.sel.length)return [];const s=M.sel.slice().sort((a,b)=>
 function medPhrase(words){if(!M.sel.length)return null;const s=M.sel.slice().sort((a,b)=>a-b);const runs=[];let cur=[s[0]];for(let k=1;k<s.length;k++){if(s[k]===s[k-1]+1)cur.push(s[k]);else{runs.push(cur);cur=[s[k]]}}runs.push(cur);return runs.map(r=>r.map(i=>words[i]).join(' ')).join(' … ')}
 SCR.med=()=>{const r=M.ref;const n=MSTEPS.length;const words=T(r).split(/\s+/);let b='';const q=REFLECT[0];
 const prog=`<button class=mprog data-a=msteps aria-label="Step ${M.step+1} of ${n}: ${MSTEPS[M.step]}. Show all steps" data-l="Meditate steps"><span class=bar>${MSTEPS.map((_,i)=>`<i class="${i<=M.step?'on':''}"></i>`).join('')}</span><span class=lbl>${esc(MSTEPS[M.step])} · ${M.step+1} of ${n} <span aria-hidden=true>▾</span></span></button>`;
-const note=`<textarea id=mnote placeholder="Write your answer, if you want">${esc(M.note||'')}</textarea><p class=hint>Tap the microphone on your keyboard to speak instead of type.</p>`;
+const note=`<textarea id=mnote placeholder="Type or speak your answer, or simply sit with it">${esc(M.note||'')}</textarea><p class=hint>Tap the microphone on your keyboard to speak instead of type.</p>`;
 if(M.step===0)b=`<div class=body><h2>Settle</h2><p>Take a slow breath. Let your shoulders drop. You're here with God, and there's no rush.</p>${whyLink('meditate')}</div>`;
-if(M.step===1)b=`<div class=body><h2>Read it slowly</h2><p class=muted>Out loud if you can.</p><p class="verse${T(r).length<170?' lg':''}">${esc(TD(r))}</p><p class=ref>${esc(r)}</p><button class=btn data-a=speak data-r="${esc(r)}">${I.speak} Read aloud</button></div>`;
-if(M.step===2)b=`<div class=body><h2>What stands out?</h2><p class=muted>Read it again. Tap a word, or drag across a phrase like a highlighter.</p><p class=words id=mwords>${words.map((w,i)=>`<span class="w${M.sel.includes(i)?' sel':''}" data-i=${i} data-a=mw>${esc(w)}</span>`).join(' ')}</p><p class=small id=mselinfo>${M.sel.length?'Tap a highlighted word to clear it.':''}</p></div>`;
+if(M.step===1)b=`<div class=body><h2>Read it slowly</h2><p class=muted>Out loud if you can.</p><p class="verse${T(r).length<170?' lg':''}">${esc(TD(r))}</p><p class=ref>${esc(r)}${mspk(r)}</p></div>`;
+if(M.step===2)b=`<div class=body><h2>What stands out?</h2><p class=muted>Read it again. Tap a word, or drag across a phrase like a highlighter.</p><p class=words id=mwords>${words.map((w,i)=>`<span class="w${M.sel.includes(i)?' sel':''}" data-i=${i} data-a=mw>${esc(w)}</span>`).join(' ')}</p><p class=ref style="margin:4px 0 0">${esc(r)}${mspk(r)}</p><p class=small id=mselinfo>${M.sel.length?'Tap a highlighted word to clear it.':''}</p></div>`;
 if(M.step===3){const runs=medRuns();const one=runs.length===1&&!M.repWhole;const rc=M.rc||0;const sel=new Set(M.sel);
 const txt=one?`<p class="verse lg center" style="margin:14px 0 4px">${esc(runs[0].map(i=>words[i]).join(' '))}</p><p class="small center" style="margin:0">From ${esc(r)} · <button class=lnk data-a=repmode data-v=1 style="border:0;background:none;text-decoration:underline;font:inherit;color:var(--ink);min-height:36px;cursor:pointer">Say the whole verse instead</button></p>`
 :`<p class="verse center" style="margin:14px 0 4px">${words.map((w,i)=>sel.has(i)?`<b style="text-decoration:underline;text-underline-offset:4px">${esc(w)}</b>`:esc(w)).join(' ')}</p>${runs.length===1?`<p class="small center" style="margin:0"><button class=lnk data-a=repmode data-v=0 style="border:0;background:none;text-decoration:underline;font:inherit;color:var(--ink);min-height:36px;cursor:pointer">Say just the words you highlighted</button></p>`:runs.length>1?'<p class="small center" style="margin:0">Your highlighted words are in bold. Let them carry the weight.</p>':words.length>40?'<p class="small center" style="margin:0">Tip: go back and highlight a phrase to repeat just that.</p>':''}`;
-b=`<div class=body><h2>Repeat it</h2><p class=muted>Say ${one?'these words':'the verse'} slowly, quietly or in your mind, three times.</p>${txt}<div class=breath id=breath aria-hidden=true></div><p class="small center" style="margin:0">The circle keeps an unhurried pace.</p><p class=center id=bcount style="font-weight:700;margin:12px 0 0">${rc>=3?'✓ Three times. Go on when you’re ready.':'Say it… '+(rc+1)+' of 3'}</p><div class=rdots aria-hidden=true>${[0,1,2].map(i=>`<i class="${i<rc?'on':''}"></i>`).join('')}</div><button class=btn data-a=rsaid ${rc>=3?'disabled':''}>I said it</button></div>`}
-if(M.step===4)b=`<div class=body><p class=versetop>${hlVerse(r)}<br><b style="font-family:-apple-system,system-ui,sans-serif;font-size:13px">${esc(r)}</b></p><h2>Reflect</h2><p style="font-size:20px;margin:0 0 6px">${esc(q)}</p><p class=muted style="margin:0 0 4px">Sit with the question. Write your answer if you'd like to remember it.</p><button class=whyl data-a=mhints aria-expanded="${!!M.hints}" data-l="Three questions to help you reflect">Three questions to help you reflect</button>${M.hints?`<ul class=hints><li>What does it show you about God?</li><li>What does it show you about yourself?</li><li>What will you do with it today?</li></ul>`:''}${(()=>{const lp=notesFor(r).find(n=>n.q===REFLECT[0]&&n.at<M.t0);return lp?`<button class=whyl data-a=mpast aria-expanded="${!!M.past}" data-l="What you wrote last time" style="margin-top:-8px">What you wrote last time (${esc(fdate(lp.at))})</button>${M.past?`<div class=note style="background:var(--card);border:1px solid var(--line)">${esc(lp.text)}</div>`:''}`:''})()}${note}${whyLink('reflect')}</div>`;
-if(M.step===5)b=`<div class=body><p class=versetop>${hlVerse(r)}<br><b style="font-family:-apple-system,system-ui,sans-serif;font-size:13px">${esc(r)}</b></p><h2>Pray</h2><p style="font-size:20px;margin:0 0 6px">Now talk to God about it, in your own words.</p><p class=muted style="margin:0 0 10px">Thank Him, ask Him, or simply be still with Him.</p>${M.note&&M.note.trim()?`<div class=note><span class=small>Your reflection</span><br>${esc(M.note)}</div>`:''}<label class=f for=mprayer>Write your prayer (optional)</label><textarea id=mprayer placeholder="Write it down, or just pray">${esc(M.prayer||'')}</textarea><p class=hint>Tap the microphone on your keyboard to speak instead of type.</p>${whyLink('pray')}</div>`;
+b=`<div class=body><h2>Repeat it</h2><p class=muted>Say ${one?'these words':'the verse'} slowly, quietly or in your mind, three times.</p>${txt}<button class="ib mspk big" id=repspk data-a=repplay aria-label="${M.repAudio?'Stop':'Hear it three times, with a pause between'}" data-l="Repeat audio">${M.repAudio?I.stop:I.speak}</button><div class=breath id=breath aria-hidden=true></div><p class="small center" style="margin:0">The circle keeps an unhurried pace.</p><p class=center id=bcount style="font-weight:700;margin:12px 0 0">${rc>=3?'✓ Three times. Go on when you’re ready.':'Say it… '+(rc+1)+' of 3'}</p><div class=rdots aria-hidden=true>${[0,1,2].map(i=>`<i class="${i<rc?'on':''}"></i>`).join('')}</div><button class=btn data-a=rsaid ${rc>=3?'disabled':''}>I said it</button></div>`}
+if(M.step===4)b=`<div class=body><p class=versetop>${hlVerse(r)}<br><b style="font-family:-apple-system,system-ui,sans-serif;font-size:13px">${esc(r)}</b>${mspk(r)}</p><h2>Reflect</h2><p style="font-size:20px;margin:0 0 6px">${esc(q)}</p><p class=muted style="margin:0 0 4px">Sit with the question. A few words here help you remember it.</p><button class=whyl data-a=mhints aria-expanded="${!!M.hints}" data-l="Three questions to help you reflect">Three questions to help you reflect</button>${M.hints?`<ul class=hints><li>What does it show you about God?</li><li>What does it show you about yourself?</li><li>What will you do with it today?</li></ul>`:''}${(()=>{const lp=notesFor(r).find(n=>n.q===REFLECT[0]&&n.at<M.t0);return lp?`<button class=whyl data-a=mpast aria-expanded="${!!M.past}" data-l="What you wrote last time" style="margin-top:-8px">What you wrote last time (${esc(fdate(lp.at))})</button>${M.past?`<div class=note style="background:var(--card);border:1px solid var(--line)">${esc(lp.text)}</div>`:''}`:''})()}${note}${whyLink('reflect')}</div>`;
+if(M.step===5)b=`<div class=body><p class=versetop>${hlVerse(r)}<br><b style="font-family:-apple-system,system-ui,sans-serif;font-size:13px">${esc(r)}</b>${mspk(r)}</p><h2>Pray</h2><p style="font-size:20px;margin:0 0 6px">Now talk to God about it, in your own words.</p><p class=muted style="margin:0 0 10px">Thank Him, ask Him, or simply be still with Him.</p>${M.note&&M.note.trim()?`<div class=note><span class=small>Your reflection</span><br>${esc(M.note)}</div>`:''}<label class=f for=mprayer>Your prayer</label><textarea id=mprayer placeholder="Write it down, or just pray">${esc(M.prayer||'')}</textarea><p class=hint>Tap the microphone on your keyboard to speak instead of type.</p>${whyLink('pray')}</div>`;
 const last=M.step===n-1;
 const foot=`<div class=mnav>${M.step>0?`<button class="btn bkb" data-a=mprev aria-label="Back to ${esc(MSTEPS[M.step-1])}" data-l="Meditate back">${I.prev} Back</button>`:''}<button class="btn pri huge" data-a=${last?'mfinish':'mnext'} data-l="${last?'Amen':'Next'}">${M.step===0?'Begin':last?'Amen':'Next: '+esc(MSTEPS[M.step+1])}</button></div>`;
 return {full:1,body:`<div class=top style="border:0"><button class=ib data-a=mclose aria-label="Close" data-l="Close meditate">${I.close}</button><span class=tt>Meditate</span><span></span></div><div class=med>${prog}${b}${foot}</div>`,after:()=>{bindHSwipe($('.med'),()=>{if(M.step<MSTEPS.length-1)A.mnext()},()=>{if(M.step>0)A.mprev()},'textarea,input,.words,.mprog');bindHighlighter()}}};
+const mspk=r=>`<button class="ib mspk" data-a=speak data-r="${esc(r)}" aria-label="Listen to the verse" data-l="Meditate listen">${I.speak}</button>`;
 function bindHighlighter(){const box=$('#mwords');if(!box)return;let start=null,mode=true,base=[];
 const idxAt=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.classList.contains('w')&&box.contains(el)?+el.dataset.i:null};
 const paint=()=>box.querySelectorAll('.w').forEach(el=>el.classList.toggle('sel',M.sel.includes(+el.dataset.i)));
@@ -622,7 +636,17 @@ box.addEventListener('pointerdown',e=>{const i=idxAt(e);if(i===null)return;e.pre
 box.addEventListener('pointermove',e=>{if(start===null)return;const i=idxAt(e);if(i!==null)apply(i)});
 const end=()=>{if(start===null)return;start=null;log('highlight',{n:M.sel.length});const inf=$('#mselinfo');if(inf)inf.textContent=M.sel.length?'Tap a highlighted word to clear it.':''};
 box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end)}
+SCR.hf=p=>{const h=HF;const r=p.r;const n=MSTEPS.length;
+if(!h)return {full:1,body:`<div class=fr><div class=grow></div><h1 class=center>Hands-free meditation</h1><p class=center>This meditation has stopped.</p><div class=grow></div><button class="btn pri huge" data-a=hf data-r="${esc(r)}">Start again</button><button class="btn ghost" data-a=back>Back</button></div>`};
+const st=h.st;return {full:1,body:`<div class=top style="border:0"><button class=ib data-a=hfend aria-label="End hands-free meditation" data-l="Close hands-free">${I.close}</button><span class=tt>Hands-free</span><span></span></div><div class=hf>
+<div class=mprog aria-hidden=true><span class=bar>${MSTEPS.map((_,i)=>`<i class="${i<=st?'on':''}"></i>`).join('')}</span></div>
+<p class=hfst>${esc(MSTEPS[st])}</p><p class="small center" style="margin:0">${st+1} of ${n}${h.n?` · hearing it ${h.n} of 3`:''}${h.paused?' · paused':''}</p>
+<div class=grow style="min-height:16px"></div><p class="verse${T(r).length<170?' lg':''}">${esc(TD(r))}</p><p class=ref>${esc(r)}</p><div class=grow style="min-height:16px"></div>
+<p class="small center">Audio only. You don’t need to look at the screen.</p>
+<button class="btn pri huge" data-a=hfpause data-l="${h.paused?'Resume':'Pause'} hands-free">${h.paused?I.play+' Resume':I.pause+' Pause'}</button>
+<button class="btn ghost" data-a=hfend data-l="End hands-free">End</button></div>`}};
 SCR['med-done']=()=>{const r=M.ref;return {full:1,body:`<div class=fr><div class=grow></div><div class=mark>✓</div><h1 class=center>Amen</h1><p class=center>You spent time with <b>${esc(r)}</b>.${M.noted||M.prayed?' What you wrote is saved with the verse.':''}</p>${M.savedNote?noteHTML(M.savedNote):''}${M.savedPrayer?noteHTML(M.savedPrayer):''}<div class=grow></div>
+${M.origin==='handsfree'?`<button class=btn data-a=addnote data-r="${esc(r)}" data-l="Write down what came to mind">${I.pray} Write down what came to mind</button>`:''}
 ${isAndroid()||carrying(r)?'':`<button class=btn data-a=carry data-r="${esc(r)}" data-l="Carry it with me today (Amen)">${I.carry} Carry it with me today</button>`}
 ${isSaved(r)?'':`<button class=btn data-a=save data-r="${esc(r)}">${I.save} Save this verse</button>`}
 ${S.weekly&&S.weekly.ref===r?'':`<button class=btn data-a=wk data-r="${esc(r)}">${I.week} Make it my weekly verse</button>`}
@@ -682,6 +706,7 @@ ${l.refs.length?`${l.refs.length>1?`<button class="btn" data-a=vgo data-q="my:${
 <button class="btn" data-a=listwidget data-i=${l.id}>${used?'✓ Used for Today’s verse':'Use this list for Today’s verse'}</button><button class="btn ghost" data-a=listdel data-i=${l.id}>Delete list</button>`}};
 SCR.settings=()=>({tabs:1,hideTop:1,body:`<h1 class=big>Settings</h1>
 <div class=sec>Your app</div>
+<button class=rowlink data-a=go data-s=set-name data-l="Your name"><span>Your name<span class=d>${S.name?esc(S.name):'So the app can greet you'}</span></span><span class=chev>${I.chev}</span></button>
 <button class=rowlink data-a=go data-s=set-today data-l="Today's verse"><span>Today’s verse<span class=d>${esc(srcLine())}</span></span><span class=chev>${I.chev}</span></button>
 <button class=rowlink data-a=go data-s=set-widget><span>Widget<span class=d>Shows today’s verse</span></span><span class=chev>${I.chev}</span></button>
 <button class=rowlink data-a=go data-s=set-reminders><span>Reminders<span class=d>${S.setup.reminders.length?S.setup.reminders.map(fmtTime).join(', '):'None yet'}</span></span><span class=chev>${I.chev}</span></button>
@@ -731,6 +756,9 @@ SCR['set-reminders']=()=>({t:'Reminders',tabs:1,body:`${S.setup.notif!=='allowed
 ${remEditor()}
 <div class=sec>Quiet hours</div><div class=list><div class=lrow><span class=grow>9:00 pm to 7:00 am</span><span class=small>No reminders</span></div></div>
 <button class=btn data-a=testrem>Send a test reminder</button>`});
+SCR['set-name']=()=>({t:'Your name',tabs:1,body:`<label class=f for=nmin>What should we call you?</label><input type=text id=nmin autocomplete=given-name autocapitalize=words maxlength=30 value="${esc(S.name||'')}" placeholder="First name">
+<p class=small>Used to greet you on Today. It stays on this phone.</p>
+<button class="btn pri" data-a=namesave>Save</button>${S.name?'<button class="btn ghost" data-a=nameclear>Remove my name</button>':''}`,after:()=>{const t=$('#nmin');if(t)t.addEventListener('keydown',e=>{if(e.key==='Enter')A.namesave()})}});
 SCR['set-bible']=()=>({t:'Bible',tabs:1,body:bibleChooser()});
 SCR['set-rhythm']=()=>SCR['set-today']();
 SCR['set-today']=()=>{const wk=!!S.weekly;const cur=S.widgetList==='vod'?'vod':(S.widgetList&&S.lists.find(l=>l.id===S.widgetList))?S.widgetList:'';
@@ -827,6 +855,40 @@ const clip=S.voice==='human'&&CLIPS[r];
 if(clip){audioEl=new Audio('audio/'+clip);audioEl.onended=done;audioEl.onerror=()=>{audioEl=null;phoneSpeak(r,done)};speaking=r;log('read-aloud',{v:'human'});audioEl.play().then(()=>toast('Reading aloud · Bob Souer',()=>{stopAudio();speaking=null},'Stop',60000),()=>{audioEl=null;phoneSpeak(r,done)});return}
 phoneSpeak(r,done)}
 function phoneSpeak(r,done){try{if(!('speechSynthesis' in window))throw 0;const u=new SpeechSynthesisUtterance(spokenRef(r)+'. '+T(r));const v=phoneVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.rate=.92;u.onend=done;speechSynthesis.speak(u);speaking=r;log('read-aloud',{v:'phone',q:v?voiceQ(v):-1});toast('Reading aloud'+(v?' · '+v.name.replace(/\s*\(.*\)/,''):''),()=>{stopAudio();speaking=null},'Stop',60000)}catch(x){toast('Read aloud isn’t available in this browser')}}
+let curUtt=null;
+function speakText(t,done,rate){if(!('speechSynthesis' in window)){setTimeout(done,1500);return}const u=new SpeechSynthesisUtterance(t);const v=phoneVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.rate=rate||.92;u.onend=done;u.onerror=done;curUtt=u;speechSynthesis.speak(u)}
+function playVerse(r,text,done){if(text)return speakText(text,done);const clip=S.voice==='human'&&CLIPS[r];if(!clip)return speakText(T(r),done);
+const au=HF&&HF.au?HF.au:new Audio();au.onended=done;au.onerror=()=>{au.onerror=null;speakText(T(r),done)};const src='audio/'+clip;if(!au.src.endsWith(src))au.src=src;else au.currentTime=0;audioEl=au;au.play().catch(()=>speakText(T(r),done))}
+/* repeat step: hear it three times with a pause between */
+let repTok=0;
+function medAudioStop(){repTok++;if(M)M.repAudio=false;stopAudio()}
+function repPlay(){if(M.repAudio){medAudioStop();R();return}bT.forEach(clearTimeout);bT=[];stopAudio();if((M.rc||0)>=3)M.rc=0;M.repAudio=true;const tok=++repTok;
+const words=T(M.ref).split(/\s+/);const runs=medRuns();const one=runs.length===1&&!M.repWhole;const text=one?runs[0].map(i=>words[i]).join(' '):null;
+const b=$('#repspk');if(b){b.innerHTML=I.stop;b.setAttribute('aria-label','Stop')}repPaint();log('repeat-audio');
+const once=()=>{if(tok!==repTok)return;const el=$('#breath');if(el)el.classList.add('in');playVerse(M.ref,text,()=>{if(tok!==repTok)return;const el=$('#breath');if(el)el.classList.remove('in');M.rc=Math.min(3,(M.rc||0)+1);repPaint();
+if(M.rc<3)bT.push(setTimeout(once,5000));else{M.repAudio=false;const b=$('#repspk');if(b){b.innerHTML=I.speak;b.setAttribute('aria-label','Hear it three times, with a pause between')}}})};once()}
+/* hands-free meditation */
+let HF=null;
+function hfScript(r){const ref=spokenRef(r.replace(/\s*\(your text\)$/,''));return [
+{st:0},{say:'Hands-free meditation, on '+ref+'.'},{wait:1200},{say:'Take a slow breath. Let your shoulders drop. You’re here with God, and there’s no rush.'},{wait:8000},
+{st:1},{say:'Listen to the verse.'},{wait:700},{verse:1},{wait:5000},
+{st:2},{say:'Listen again. Notice a word or phrase that stands out to you.'},{wait:900},{verse:1},{wait:12000},
+{st:3},{say:'Now you’ll hear it three times. Say it along, out loud or in your mind, and let it sink in.'},{wait:1500},{verse:1,n:1},{wait:5000},{verse:1,n:2},{wait:5000},{verse:1,n:3},{wait:8000},
+{st:4},{say:'Here’s a question to sit with.'},{wait:700},{say:REFLECT[0]},{wait:35000},
+{st:5},{say:'Now talk to God about it, in your own words. Thank Him, ask Him, or simply be still with Him.'},{wait:30000},{say:'Listen to the verse one last time.'},{wait:700},{verse:1},{wait:2500},{say:'Amen.'},{wait:1500},{end:1}]}
+function hfStart(r){if(!('speechSynthesis' in window)){toast('Hands-free meditation needs your phone’s voice, which isn’t available here');return}
+go('hf',{r});HF={ref:r,steps:hfScript(r),i:0,tok:0,st:0,n:0,paused:false,t0:Date.now(),au:new Audio(),wake:null};log('hf-start');
+const clip=S.voice==='human'&&CLIPS[r];if(clip){const au=HF.au;au.src='audio/'+clip;au.muted=true;au.play().then(()=>{au.pause();au.muted=false;au.currentTime=0},()=>{au.muted=false})}
+try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{if(HF)HF.wake=w;else w.release()},()=>{})}catch(x){}
+hfRun()}
+function hfRun(){const h=HF;if(!h||h.paused)return;const tok=h.tok;const it=h.steps[h.i];if(!it)return;const next=()=>{if(HF!==h||h.tok!==tok||h.paused)return;h.i++;hfRun()};
+if('st' in it){h.st=it.st;h.n=0;log('hf-step',{step:it.st});R();next();return}
+if(it.say)return speakText(it.say,next,.9);
+if(it.verse){if(it.n){h.n=it.n;R()}return playVerse(h.ref,null,next)}
+if(it.wait){h.t=setTimeout(next,it.wait);return}
+if(it.end)hfFinish()}
+function hfHalt(){const h=HF;if(!h)return;h.tok++;clearTimeout(h.t);stopAudio();try{if(h.wake)h.wake.release()}catch(x){}HF=null}
+function hfFinish(){const h=HF;const r=h.ref;hfHalt();M={ref:r,origin:'handsfree',step:MSTEPS.length-1,sel:[],note:'',rc:3,t0:h.t0};S.medDone=true;markStep('med',r);log('hf-done',{ms:Date.now()-h.t0});rep('med-done')}
 if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{if(cur().n==='set-voice')R()};
 const A={
 go:e=>{const d=e.dataset;const p={};if(d.r)p.r=d.r;if(d.q)p.seq=d.q;if(d.m)p.m=d.m;if(d.c)p.c=d.c;if(d.i)p.i=d.i;if(d.f)p.f=d.f;if(d.pr)p.pr=d.pr;if(d.s==='fr-verse'||d.s==='fr-yours'||d.s==='fr-reminders'||d.s==='fr-widget'){if(cur().n.startsWith('fr-')||cur().n==='med-done')return rep(d.s,p)}go(d.s,p)},
@@ -863,7 +925,7 @@ vhide:()=>{const p=cur();p.hide=!p.hide;p.rev=[];log('hide',{on:p.hide});R()},
 vreveal:e=>{const p=cur();p.rev=(p.rev||[]).concat(+e.dataset.i);R()},
 vfilter:e=>{const p=cur();p.f=e.dataset.v;R()},
 vgo:e=>{const q=e.dataset.q;let refs=seqRefs(q).slice();if(e.dataset.sh){for(let i=refs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[refs[i],refs[j]]=[refs[j],refs[i]]}}if(!refs.length)return;log('go-through',{shuffle:!!e.dataset.sh,n:refs.length});go('verse',{r:refs[0],seq:q,order:e.dataset.sh?refs:undefined})},
-more:e=>{const r=e.dataset.r;sheet(`<h3>${esc(r)}</h3><button class=btn data-a=addnote data-r="${esc(r)}">Add a note</button>${S.lists.length?`<button class=btn data-a=tolist data-r="${esc(r)}">Add to a list</button>`:''}${isWk(r)?'':`<button class=btn data-a=wk data-r="${esc(r)}">Make it my weekly verse</button>`}${!S.weekly&&widgetRef(0)!==r?`<button class=btn data-a=pintoday data-r="${esc(r)}">Make it today’s verse</button>`:''}${carryMenu(r)}<button class=btn data-a=copy data-r="${esc(r)}">Copy text</button>${isPassage(r)?`<button class=btn data-a=wvpick data-r="${esc(r)}">Choose the verse for your widget</button>`:''}${isSaved(r)?`<button class=btn data-a=unsave data-r="${esc(r)}">Remove from My verses</button>`:''}<button class="btn ghost" data-a=closeov>Cancel</button>`)},
+more:e=>{const r=e.dataset.r;sheet(`<h3>${esc(r)}</h3><button class=btn data-a=hf data-r="${esc(r)}" data-l="Hands-free meditation" style="flex-direction:column;gap:0">Hands-free meditation<span class=small style="font-weight:400">Audio only, about 4 min. For a drive or a walk.</span></button><button class=btn data-a=addnote data-r="${esc(r)}">Add a note</button>${S.lists.length?`<button class=btn data-a=tolist data-r="${esc(r)}">Add to a list</button>`:''}${isWk(r)?'':`<button class=btn data-a=wk data-r="${esc(r)}">Make it my weekly verse</button>`}${!S.weekly&&widgetRef(0)!==r?`<button class=btn data-a=pintoday data-r="${esc(r)}">Make it today’s verse</button>`:''}${carryMenu(r)}<button class=btn data-a=copy data-r="${esc(r)}">Copy text</button>${isPassage(r)?`<button class=btn data-a=wvpick data-r="${esc(r)}">Choose the verse for your widget</button>`:''}${isSaved(r)?`<button class=btn data-a=unsave data-r="${esc(r)}">Remove from My verses</button>`:''}<button class="btn ghost" data-a=closeov>Cancel</button>`)},
 copy:e=>{const r=e.dataset.r;closeOv();const txt=`${T(r)} (${r}, BSB)`;(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Copied'),()=>toast('Copy isn’t available here'))},
 bsb:()=>sheet(`<h3>Berean Standard Bible (BSB)</h3><p>A modern, accurate and readable translation. It has been dedicated to the public domain, so it's free for everyone to use and share.</p><p class=small>Remain in Me also offers the King James Version and the World English Bible.</p><button class="btn pri" data-a=closeov>OK</button>`),
 save:e=>{const r=e.dataset.r;if(isSaved(r)){const i=S.my.findIndex(m=>m.ref===r);const it=S.my.splice(i,1)[0];R();toast('Removed from My verses',()=>{S.my.splice(i,0,it)});return}addVerse(r,'save');log('save');if(S.lists.length){sheet(`<h3>Saved to My verses</h3><p>Also add it to a list?</p><div class=pills>${S.lists.map(l=>`<button class="pill${l.refs.includes(r)?' on':''}" data-a=listtoggle data-i=${l.id} data-r="${esc(r)}">${esc(l.name)}</button>`).join('')}</div><button class="btn pri" data-a=closeov>Done</button>`);R();return}R();toast('Saved to My verses')},
@@ -899,12 +961,18 @@ pickw:()=>{closeOv();go('pick',{m:'change'})},
 pickv:e=>{const r=e.dataset.r;startWeek(r,(S.weekly&&S.weekly.level)||S.weeklyLevel||'steady')},
 mjump:e=>{const p=cur();A.mstage({dataset:{d:String(+e.dataset.v-(p.st??1))}})},
 med:e=>openMed(e.dataset.r,e.dataset.o),
-mnext:()=>{bT.forEach(clearTimeout);M.step=Math.min(M.step+1,MSTEPS.length-1);log('med-step',{step:M.step});R()},
-mprev:()=>{bT.forEach(clearTimeout);if(M.step>0)M.step--;log('med-back',{step:M.step});R()},
+mnext:()=>{bT.forEach(clearTimeout);medAudioStop();M.step=Math.min(M.step+1,MSTEPS.length-1);log('med-step',{step:M.step});R()},
+mprev:()=>{bT.forEach(clearTimeout);medAudioStop();if(M.step>0)M.step--;log('med-back',{step:M.step});R()},
 msteps:()=>sheet(`<h3>Meditate</h3><p class=small>Tap a step to go to it.</p><div class=list>${MSTEPS.map((n,i)=>`<button class=li data-a=mjumpstep data-i=${i} ${i===M.step?'aria-current=step':''}><span class=ref>${i<M.step?'✓ ':i===M.step?'● ':''}${i+1}. ${esc(n)}</span>${i===M.step?'<span class=small style="margin-left:8px">You are here</span>':''}</button>`).join('')}</div>`,false,`<button class="btn pri" data-a=closeov>Close</button>`),
 mjumpstep:e=>{closeOv();bT.forEach(clearTimeout);M.step=+e.dataset.i;log('med-jump',{step:M.step});R()},
 mw:()=>{},
 repmode:e=>{M.repWhole=e.dataset.v==='1';log('repeat-mode',{whole:M.repWhole});R()},
+repplay:()=>repPlay(),
+hf:e=>{closeOv();if(cur().n==='hf')nav.pop();hfStart(e.dataset.r)},
+hfpause:()=>{const h=HF;if(!h)return;if(h.paused){h.paused=false;h.tok++;log('hf-resume');R();hfRun()}else{h.paused=true;h.tok++;clearTimeout(h.t);stopAudio();log('hf-pause',{step:h.st});R()}},
+hfend:()=>{if(HF)log('hf-quit',{step:HF.st});hfHalt();back()},
+namesave:()=>{const v=(($('#nmin')||{}).value||'').trim().slice(0,30);S.name=v;log('name',{set:!!v});back();toast(v?'Thanks, '+v:'Name removed')},
+nameclear:()=>{S.name='';log('name',{set:false});back();toast('Name removed')},
 rsaid:()=>{bT.forEach(clearTimeout);M.rc=Math.min(3,(M.rc||0)+1);log('repeat-said',{n:M.rc});const el=$('#breath');if(el)el.classList.remove('in');repPaint();if(M.rc<3)bT.push(setTimeout(breathe,600))},
 mfinish:()=>{bT.forEach(clearTimeout);saveMedNote();S.medDone=true;log('med-done',{origin:M.origin});markStep('med',M.ref);rep('med-done')},
 mclose:()=>{log('med-quit',{step:M.step});bT.forEach(clearTimeout);const had=saveMedNote();back();if(had)toast('What you wrote is saved with the verse')},
