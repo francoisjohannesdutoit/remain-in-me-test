@@ -130,6 +130,8 @@ button.note:after{content:'›';position:absolute;right:12px;top:50%;transform:t
 .pill{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:8px 14px;font-weight:600;font-size:14px;cursor:pointer;min-height:40px}
 .pill.on{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
 .pills{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.pkchips{position:sticky;z-index:2;background:var(--bg);margin:6px -16px 4px;padding:8px 16px}
+.fr .pkchips{margin-left:-20px;margin-right:-20px;padding-left:20px;padding-right:20px}
 .pkl{display:flex;flex-direction:column;gap:8px;margin:8px 0}
 .pk{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;color:inherit;font:inherit}
 .pk.on{border:2px solid var(--ink);padding:11px 13px;background:var(--hi)}
@@ -714,17 +716,20 @@ return {tabs:1,hideTop:1,body:b}};
 SCR.add=p=>{const l=addList();return {t:l?'Add to '+l.name:'Add verses',tabs:1,body:`${l?`<p class=small style="margin:6px 0 8px">Verses you add go into this list and into My verses. Tap Done when you’re finished.</p>`:'<p class=small>Discover is the easiest place to start.</p>'}${addRows('add')}`}};
 const NEWFAITH=['John 3:16','Romans 5:8','Romans 8:1','2 Corinthians 5:17','1 John 1:9','Psalm 103:12','Matthew 11:28','1 John 4:19'];
 const PKCHIPS=[['all','All'],['peace','Peace'],['strength','Strength'],['hope','Hope'],['comfort','Comfort'],['new','New to faith']];
-function pkList(f,more){if(f==='new')return NEWFAITH;if(f&&f!=='all'){const n=D.needs.find(x=>x[0]===f);return n?n[2]:[]}const own=S.my.filter(m=>m.via==='love'&&!D.discover.includes(m.ref)).map(m=>m.ref);return own.concat(more?D.discover:D.discover.slice(0,12))}
+function pkList(f,more,p){if(f==='new')return NEWFAITH;if(f&&f!=='all'){const n=D.needs.find(x=>x[0]===f);return n?n[2]:[]}const base=more?D.discover:D.discover.slice(0,12);const loved=S.my.filter(m=>m.via==='love').map(m=>m.ref);const mine=loved.concat(p&&p.c==='fr'?S.my.map(m=>m.ref):((p&&p.added)||[]));const own=[...new Set(mine)].filter(r=>!base.includes(r)&&isIn(r));return own.concat(base)}
+function pkScroller(){return [...document.querySelectorAll('.fr,.scr')].find(el=>el.scrollHeight>el.clientHeight+1&&getComputedStyle(el).overflowY!=='visible')||null}
 function pkCount(n){if(!n)return 'Tap the verses that speak to you.';if(n<5)return n+' of 5 chosen';if(n<8)return n+' chosen · that’s plenty to begin with';return n+' chosen · each comes round about every '+(n<14?n+' days':Math.round(n/7)+' weeks')}
-function pickScreen(p){const fr=p.c==='fr';const f=p.f||'all';const list=pkList(f,p.more);const n=fr?S.my.length:(p.added||[]).length;
+function pickScreen(p){const fr=p.c==='fr';const f=p.f||'all';const list=pkList(f,p.more,p);const n=fr?S.my.length:(p.added||[]).length;
 const cards=list.map(r=>{const on=isIn(r);return `<button class="pk${on?' on':''}" data-a=pk data-r="${esc(r)}" aria-pressed="${on}" data-l="Pick verse"><span class=pkt>${esc(T(r))}</span><span class=pkr><span class=ref>${esc(r)}</span><span class=ck>${on?'✓':''}</span></span></button>`}).join('');
 const love=`<button class=rowlink data-a=go data-s=love data-c="${fr?'fr':''}" data-l="Verse you love"><span>♡ Have a verse that means a lot to you?<span class=d>Search by words you remember, or the reference</span></span><span class=chev>${I.chev}</span></button>`;
-const chips=`<div class=chips role=group aria-label="Show verses about">${PKCHIPS.map(([k,l])=>`<button class="pill${f===k?' on':''}" data-a=pkchip data-f=${k} aria-pressed="${f===k}">${l}</button>`).join('')}</div>`;
 const more=f==='all'&&!p.more?`<button class="btn ghost" data-a=pkmore data-l="Show more verses">Show more verses</button>`:'';
-const btn=fr?(n?`<button class="btn pri huge" data-a=go data-s=fr-verse data-l="Continue with verses">Continue with ${n} verse${n>1?'s':''}</button>`:`<button class=btn data-a=go data-s=fr-verse data-l="Start with pastor's verses">Start with verses chosen by a pastor</button>`):`<button class="btn pri huge" data-a=pkdone data-l="Discover done">Done</button>`;
-const foot=`<div class=${fr?'frfoot':'pkfoot'}><p class="small center" style="margin:0 0 6px">${fr?pkCount(n):n?n+' added':'Tap the verses that speak to you.'}</p>${btn}</div>`;
+const foot=pkFoot(p);
+const chips=`<div class="chips pkchips" style="top:${fr?-24:-8}px" role=group aria-label="Show verses about">${PKCHIPS.map(([k,l])=>`<button class="pill${f===k?' on':''}" data-a=pkchip data-f=${k} aria-pressed="${f===k}">${l}</button>`).join('')}</div>`;
 const inner=`${love}${chips}<div class=pkl>${cards}</div>${more}${foot}`;
 return fr?{full:1,body:`<div class=fr>${frTop(0)}<h1>Choose a few verses</h1><p>Pick about 5. Your widget and reminders show one each day.</p>${inner}</div>`}:{t:'Discover',tabs:1,body:`<p class=small>${addList()?'Verses you tick go into “'+esc(addList().name)+'” and My verses.':'Tick the verses that speak to you.'}</p>${inner}`}}
+function pkFoot(p){const fr=p.c==='fr';const n=fr?S.my.length:(p.added||[]).length;
+const btn=fr?(n?`<button class="btn pri huge" data-a=go data-s=fr-verse data-l="Continue with verses">Continue with ${n} verse${n>1?'s':''}</button>`:`<button class=btn data-a=go data-s=fr-verse data-l="Start with pastor's verses">Start with verses chosen by a pastor</button>`):`<button class="btn pri huge" data-a=pkdone data-l="Discover done">Done</button>`;
+return `<div class=${fr?'frfoot':'pkfoot'}><p class="small center" style="margin:0 0 6px">${fr?pkCount(n):n?n+' added':'Tap the verses that speak to you.'}</p>${btn}</div>`}
 SCR['fr-yours']=p=>pickScreen(Object.assign(p||{},{c:'fr'}));
 SCR.discover=p=>pickScreen(p);
 SCR.love=p=>{const fr=p.c==='fr';return {t:'A verse you love',tabs:!fr,body:`<h1 class=big style="font-size:24px">Is there a verse that means a lot to you?</h1><p class=small>Maybe your life verse, or one that carried you through something. Search by words you remember, or type the reference.</p><input type=search id=lq placeholder="e.g. my shepherd, or Psalm 23:1" autocomplete=off enterkeyhint=search><div id=lres></div><button class="btn ghost" data-a=go data-s=type data-c="${fr?'fr':''}" data-l="Use another translation">Using another translation? Paste it in</button>`,after:()=>{const i=$('#lq');if(i)i.focus()}}};
@@ -1063,9 +1068,10 @@ savenote:e=>{const t=$('#nnote').value.trim();if(!t){closeOv();return}const n={i
 disc:e=>disc(e.dataset.v==='1'),
 discend:()=>{hideToast();const p=cur();p.end=true;R()},
 discgo:()=>{log('disc-continue',{n:S.my.length});root('fr-yours');go('fr-verse')},
-pk:e=>{const r=e.dataset.r;const p=cur();const fr=p.n==='fr-yours';const l=addList();let on;if(isIn(r)){if(l)l.refs=l.refs.filter(x=>x!==r);else S.my=S.my.filter(m=>m.ref!==r);on=false;p.added=(p.added||[]).filter(x=>x!==r)}else{addVerse(r,fr?'setup':'discover');on=true;p.added=(p.added||[]).concat([r])}log('pick',{r,on,f:p.f||'all',where:fr?'setup':'app'});const sc=$('.scr'),y=sc?sc.scrollTop:0;R();const s2=$('.scr');if(s2)s2.scrollTop=y},
-pkchip:e=>{const p=cur();p.f=e.dataset.f;log('pick-chip',{f:p.f});const sc=$('.scr'),y=sc?sc.scrollTop:0;R();const s2=$('.scr');if(s2)s2.scrollTop=y},
-pkmore:()=>{const p=cur();p.more=true;log('pick-more');const sc=$('.scr'),y=sc?sc.scrollTop:0;R();const s2=$('.scr');if(s2)s2.scrollTop=y},
+pk:e=>{const r=e.dataset.r;const p=cur();const fr=p.n==='fr-yours';const l=addList();let on;if(isIn(r)){if(l)l.refs=l.refs.filter(x=>x!==r);else S.my=S.my.filter(m=>m.ref!==r);on=false;p.added=(p.added||[]).filter(x=>x!==r)}else{addVerse(r,fr?'setup':'discover');on=true;p.added=(p.added||[]).concat([r])}log('pick',{r,on,f:p.f||'all',where:fr?'setup':'app'});
+e.classList.toggle('on',on);e.setAttribute('aria-pressed',on);const ck=e.querySelector('.ck');if(ck)ck.textContent=on?'✓':'';const ft=$('.frfoot,.pkfoot');if(ft)ft.outerHTML=pkFoot(p);persistLocal()},
+pkchip:e=>{const p=cur();if((p.f||'all')===e.dataset.f)return;p.f=e.dataset.f;log('pick-chip',{f:p.f});const sc=pkScroller(),y=sc?sc.scrollTop:0;R();const s2=pkScroller(),c=$('.pkchips');if(!s2||!c)return;s2.scrollTop=0;const top=c.getBoundingClientRect().top-s2.getBoundingClientRect().top;s2.scrollTop=y>top?top:y},
+pkmore:()=>{const p=cur();p.more=true;log('pick-more');const sc=pkScroller(),y=sc?sc.scrollTop:0;R();const s2=pkScroller();if(s2)s2.scrollTop=y},
 pkdone:()=>{const p=cur();if((p.added||[]).length)afterAdd();else back()},
 loveadd:e=>{const r=e.dataset.r;const fr=cur().c==='fr';const added=addVerse(r,'love');log('love-add',{r,added,where:fr?'setup':'app'});if(fr){root('fr-yours');return}back();toast(added?r+' is in your verses':'Already in your verses')},
 loveno:()=>{S.lovePrompt=1;log('love-prompt',{v:'not now'});R()},
