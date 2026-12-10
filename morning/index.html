@@ -944,7 +944,7 @@ if(o.full)h+=`<div class="scr full">${o.body}</div>`;
 else h+=(o.hideTop&&nav.length===1?'':`<div class=top>${nav.length>1?`<button class=bk data-a=back aria-label="Back to ${esc(backLabel(nav[nav.length-2]))}" data-l=Back>${I.back}<span>${esc(shortBack(backLabel(nav[nav.length-2])))}</span></button>`:'<span></span>'}<h1 class=tt ${o.large?'style="opacity:0"':''}>${esc(o.t||'')}</h1>${o.right||'<span></span>'}</div>`)+`<div class=scr>${o.body}</div>`;
 if(o.foot)h+=o.foot;
 if(o.tabs)h+=tabsHTML();
-app.dataset.n=top.n;app.innerHTML=h;const ns=$('.scr');if(ns)ns.scrollTop=keep;lastKey=key;
+app.dataset.n=top.n;app.dataset.st=top.n==='med'&&M?M.step:'';app.innerHTML=h;const ns=$('.scr');if(ns)ns.scrollTop=keep;lastKey=key;
 if(o.large){const sc=$('.scr'),tt=$('.top .tt');if(sc&&tt){const f=()=>{tt.style.opacity=sc.scrollTop>50?1:0};sc.addEventListener('scroll',f);f()}}
 if(o.after)o.after();
 if(top.n==='med'&&M&&M.step===3)breathe();
