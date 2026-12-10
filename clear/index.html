@@ -34,7 +34,7 @@ button,input,textarea{font:inherit;color:inherit}
 .ib svg{width:24px;height:24px}
 .ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabs{display:flex;border-top:1px solid var(--line);background:var(--card);padding-bottom:0}
-.tabs button{flex:1;border:0;background:none;padding:8px 0 10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);cursor:pointer}
+.tabs button{flex:1;border:0;background:none;padding:8px 0 10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--muted);cursor:pointer}
 .tabs button[aria-current=page]{color:var(--ink);font-weight:700}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
 .verse{font-family:var(--vf);font-size:21px;line-height:1.45;margin:6px 0 10px}
@@ -176,6 +176,21 @@ label.f{display:block;font-weight:600;margin:12px 0 6px}
 .hf .mprog{cursor:default}
 .hf .grow{flex:1}
 .hfopt{display:block;margin:2px auto 6px;border:0;background:none;color:var(--muted);font-size:14px;font-weight:600;min-height:40px;padding:0 12px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.grid4 .act{font-size:13px;min-height:70px;padding:8px 2px}
+.vc .wkbox{background:var(--fill);padding:4px 16px 14px;margin:0}
+.vc .wkbox .btn{margin:0}
+.vc .wkbox+.btn{margin-top:12px}
+.wkbox .extra{margin:10px 0 0}
+.wkday{font-size:14px;font-weight:500;color:var(--muted)}
+.vc .wkline{margin:0 0 10px;font-size:15px}
+.wkvine{display:grid;grid-template-columns:repeat(7,1fr);align-items:center;height:20px;margin:0 0 12px}
+.wkvine i{position:relative;height:100%}
+.wkvine i::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:var(--line)}
+.wkvine i.past::before{background:var(--muted)}
+.wkvine i::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:var(--card);border:2px solid var(--muted)}
+.wkvine i.done::after{background:var(--ink);border-color:var(--ink)}
+.wkvine i.today::after{border-color:var(--ink)}
 .hflink{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:4px 0 0;border:0;background:none;color:var(--ink);font-size:15px;font-weight:600;min-height:44px;cursor:pointer}
 .hflink svg{width:20px;height:20px}
 .hflink .small{font-weight:400}
@@ -427,6 +442,7 @@ function RK(){const s=pkScroller(),y=s?s.scrollTop:0;R();const s2=pkScroller();i
 let remAt=0;
 
 const I={
+leaf:'<svg class=ico viewBox="0 0 24 24"><path d="M12 21v-9M12 14c0-4-3-6.5-8-6.5C4 12 7 14.5 12 14.5M12 11c0-4.5 3-7 8-7 0 5-3 7.5-8 7.5"/></svg>',
 heart:'<svg class=ico viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.3 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg>',
 bell:'<svg class=ico viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5h4"/></svg>',
 note:'<svg class=ico viewBox="0 0 24 24"><path d="M5 4h14v12l-4 4H5z"/><path d="M9 9h6M9 13h4"/></svg>',
@@ -461,8 +477,6 @@ const GUIDE={"voices":[{"id":"af_heart","name":"Hannah","desc":"AI voice, Americ
 const SHEET_URL='https://script.google.com/macros/s/AKfycbzc3ZCTUc7HSsBpLG6mGp9zLTJ7tFJ0BXDBi6TzKNxyAhwig7YShIVb4U8wZsvhnL08-A/exec';
 const LOOK='clear'; // '' is the gray version; each look keeps its own saved data
 const LK=LOOK?'-'+LOOK:'';
-// Trying different bottom sections on Today in the soft looks: add ?rows=b or ?rows=c to the link
-const ROWS=['newleaf','still'].includes(LOOK)?(/[?&]rows=([abc])/.exec(location.search)||[])[1]||'a':'';
 let autoT=0;
 
 let BIBLE=null,bibleP=null;
@@ -551,13 +565,19 @@ const vicons=(ref,more)=>`<span class=icons><button class=ib data-a=save data-r=
 const viconsL=ref=>`<div class=iconrow><button class=ibl data-a=save data-r="${esc(ref)}" aria-pressed="${isSaved(ref)}" data-l="Save icon">${isSaved(ref)?I.saved:I.save}<span>${isSaved(ref)?'Saved':'Save'}</span></button><button class=ibl data-a=share data-r="${esc(ref)}" data-l="Share">${I.share}<span>Share</span></button><button class=ibl data-a=speak data-r="${esc(ref)}" data-l="Read aloud">${I.speak}<span>Listen</span></button><button class=ibl data-a=more data-r="${esc(ref)}" data-l="More">${I.more}<span>More</span></button></div>`;
 function medBtn(ref,origin,pri){return `<button class="btn${pri?' pri huge':''}" data-a=med data-r="${esc(ref)}" data-o="${esc(origin)}" data-l="Meditate on this">Meditate on this <span class=${pri?'sub':'small'}>1–3 min</span></button>`}
 // the three practice tiles under the main button
-function practiceTiles(ref){return `<div class=grid3 style="margin-top:8px">${[['memorise',I.mem,'Memorize'],['reader',I.book,'Read in context'],['pray',I.pray,'Pray it']].map(x=>`<button class="act v" data-a=go data-s=${x[0]} data-r="${esc(ref)}" data-l="${x[2]}">${x[1]}${x[2]}</button>`).join('')}</div>`}
-function weekPrimary(ref,origin){const w=S.weekly,d=Math.min(wkDay(),7),s=STEPS[w.level][d-1],done=w.done[d];
-const extra=w.level==='deep'?`<div class=extra style="margin:8px 0 0"><b>Go deeper · today's question</b><p style="margin:4px 0 6px">${esc(DEEPER[d-1])}</p><button class="btn ghost" style="min-height:36px;padding:0;width:auto" data-a=godeeper data-r="${esc(w.ref)}" data-i=${d-1}>Write your answer</button></div>`:'';
-if(done)return `<p class=wkline>✓ Day ${d} done: ${esc(s[1])}</p>${medBtn(ref,origin,1)}${extra}`;
-if(s[0]==='see')return `<p class=wkline>Day ${d}: just notice it on your widget today.<button class=lnk data-a=wstep data-d=${d}>Mark as seen</button></p>${medBtn(ref,origin,1)}${extra}`;
-if(s[0]==='med')return `<p class=wkline>Day ${d} of 7 · today's activity</p><button class="btn pri huge" data-a=wstep data-d=${d} data-l="Do today's activity">${esc(s[1])} <span class=sub>${esc(s[3])}</span></button>${extra}`;
-return `<p class=wkline>Day ${d} of 7 · today's activity</p><button class="btn pri huge" data-a=wstep data-d=${d} data-l="Do today's activity">${esc(s[1])} <span class=sub>${esc(s[3])}</span></button><div style="margin-top:8px">${medBtn(ref,origin,0)}</div>${extra}`}
+const weekStep=()=>{const w=S.weekly,d=Math.min(wkDay(),7);return {w,d,s:STEPS[w.level][d-1],done:!!w.done[d]}};
+// the main button is today's weekly activity, unless it's done or it's only to notice the verse
+const weekMain=()=>{const {s,done}=weekStep();return !done&&s[0]!=='see'};
+function practiceTiles(ref,origin,skip){const t={med:[`data-a=med data-o="${esc(origin)}"`,I.leaf,'Meditate','Meditate (tile)'],hf:['data-a=hf',I.headphones,'Hands-free','Hands-free (tile)'],mem:['data-a=go data-s=memorise',I.mem,'Memorize','Memorize'],ctx:['data-a=go data-s=reader',I.book,'Context','Read in context'],pray:['data-a=go data-s=pray',I.pray,'Pray it','Pray it']};
+return `<div class=grid4>${Object.keys(t).filter(k=>k!==skip).map(k=>`<button class="act v" ${t[k][0]} data-r="${esc(ref)}" data-l="${t[k][3]}"${k==='ctx'?' aria-label="Read in context"':''}>${t[k][1]}${t[k][2]}</button>`).join('')}</div>`}
+function weekCard(ref,origin,open){const {w,d,s,done}=weekStep(),main=weekMain(),st=STEPS[w.level];
+const deep=w.level==='deep'?`<div class=extra><b>Go deeper · today's question</b><p style="margin:4px 0 6px">${esc(DEEPER[d-1])}</p><button class="btn ghost" style="min-height:44px;padding:0;width:auto" data-a=godeeper data-r="${esc(w.ref)}" data-i=${d-1}>Write your answer</button></div>`:'';
+return `<div class=wkbox><button class=wktoggle data-a=wkopen aria-expanded="${!!open}" data-l="Your week"><span class=grow>Your week</span><span class=wkday>Day ${d} of 7</span><span class=chev>${I.chev}</span></button>
+<div class=wkvine aria-hidden=true>${st.map((_,i)=>{const n=i+1;return `<i class="${n<=d?'past':''}${w.done[n]?' done':''}${n===d?' today':''}"></i>`}).join('')}</div>
+${done?`<p class=wkline>✓ Done for today: ${esc(s[1].toLowerCase())}</p>`:main?`<button class="btn pri huge" data-a=wstep data-d=${d} data-l="Do today's activity">${esc(s[1])} <span class=sub>${esc(s[3])}</span></button>`:`<p class=wkline>Today, just notice it on your widget.</p><button class=btn data-a=wstep data-d=${d} data-l="Mark as seen">Mark as seen</button>`}${deep}
+${open?`<p class=small style="margin:12px 0 0">${esc(LEVELS.find(l=>l[0]===w.level)[1])} week. Tap any day to do it now.</p><ul class=days>${st.map((x,i)=>{const n=i+1;return `<li><button class=dl data-a=wstep data-d=${n} data-l="Day ${n}"><span class="dd${w.done[n]?' done':''}${n===d?' today':''}">${w.done[n]?'✓':n}</span><span><b>Day ${n}</b> · ${esc(x[1])} <span class=small>${esc(x[3])}</span>${n===d?'<span class=when>Today</span>':''}</span></button></li>`}).join('')}</ul>
+<p class=small>Missed a day? Nothing is lost. After day 7 a new verse arrives on its own, or you can stay with this one another week.</p>
+${d>=6?'<button class=btn data-a=stay>Stay another week</button>':''}<div class=wkopts><button data-a=wlevel>Change level</button><button data-a=pickw>Choose a different verse</button><button data-a=wend>End this week</button></div>${whyLink('weekly')}`:''}</div>${main?'':medBtn(ref,origin,1)}`}
 const vcard=(ref,o={})=>`<div class="card vc${o.origin==='today'?' hero':''}">
 ${o.label?`<p class=small style="margin:0 0 2px">${esc(o.label)}</p>`:''}
 ${o.hide?`<p class=memw>${hiddenWords(ref,o.rev||[])}</p>`:`<p class="verse${o.lg&&T(ref).length<170?' lg':''}">${esc(TD(ref))}</p>`}
@@ -565,15 +585,9 @@ ${o.hide?`<p class=memw>${hiddenWords(ref,o.rev||[])}</p>`:`<p class="verse${o.l
 ${viconsL(ref)}
 ${o.meta?`<p class=small style="margin:-6px 0 12px">${esc(o.meta)}</p>`:''}
 ${o.origin==='today'?'':carryLine(ref)}
-${isWk(ref)?weekPrimary(ref,o.origin||'verse'):medBtn(ref,o.origin||'verse',1)}
-<button class=hflink data-a=hf data-r="${esc(ref)}" data-l="Or hands-free (card)">${I.headphones} Or hands-free <span class=small>· ${esc(LENS[hfOpt().len][1].replace('about ',''))}</span></button>
-${practiceTiles(ref)}</div>`;
+${isWk(ref)?weekCard(ref,o.origin||'verse',o.wo):medBtn(ref,o.origin||'verse',1)}
+${practiceTiles(ref,o.origin||'verse',isWk(ref)&&weekMain()?({med:'med',pray:'pray',mem:'mem',say:'mem'})[weekStep().s[0]]||'ctx':'med')}</div>`;
 const isWk=r=>!!(S.weekly&&S.weekly.ref===r);
-function weekBox(open){const w=S.weekly,d=Math.min(wkDay(),7),st=STEPS[w.level];
-return `<div class=wkbox><button class=wktoggle data-a=wkopen aria-expanded="${!!open}" data-l="Your week"><span class=grow>Your week<span class=small style="display:block;font-weight:400">Day ${d} of 7 · ${esc(LEVELS.find(l=>l[0]===w.level)[1])}</span></span><span class=chev>${I.chev}</span></button>
-${open?`<p class=small style="margin:0">Tap any day to do it now.</p><ul class=days>${st.map((x,i)=>{const n=i+1;return `<li><button class=dl data-a=wstep data-d=${n} data-l="Day ${n}"><span class="dd${w.done[n]?' done':''}${n===d?' today':''}">${w.done[n]?'✓':n}</span><span><b>Day ${n}</b> · ${esc(x[1])} <span class=small>${esc(x[3])}</span>${n===d?'<span class=when>Today</span>':''}</span></button></li>`}).join('')}</ul>
-<p class=small>Missed a day? Nothing is lost. After day 7 a new verse arrives on its own, or you can stay with this one another week.</p>
-${d>=6?'<button class=btn data-a=stay>Stay another week</button>':''}<div class=wkopts><button data-a=wlevel>Change level</button><button data-a=pickw>Choose a different verse</button><button data-a=wend>End this week</button></div>${whyLink('weekly')}`:''}</div>`}
 function hiddenWords(ref,rev){return T(ref).split(/\s+/).map((w,i)=>{if(rev.includes(i))return esc(w);const f=w.match(/[A-Za-zÀ-ɏ]/);return `<button data-a=vreveal data-i=${i} aria-label="Reveal word">${esc(f?w.slice(0,w.indexOf(f[0])+1)+' …':w)}</button>`}).join(' ')}
 const vrow=(ref,a='verse',extra='')=>`<button class=li data-a=go data-s=${a} data-r="${esc(ref)}" ${extra}><span class=ref>${esc(ref)}</span><span class=p>${esc(TD(ref))}</span></button>`;
 const notesFor=r=>S.notes.filter(n=>n.ref===r).sort((a,b)=>b.at-a.at);
@@ -659,18 +673,17 @@ ${and&&!home?'<p class=banner>Most Android phones don’t have lock screen widge
 ${p.c==='app'?'<button class="btn pri" data-a=back>Done</button>':'<button class="btn pri huge" data-a=frdone data-l="Done">Done</button><button class="btn ghost" data-a=frdone data-l="Later">Later</button>'}</div>`}};
 
 SCR.today=p=>{rollover();actDay=null;const r=widgetRef(0);const h=new Date().getHours();const g=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
-const wk=!!S.weekly;let label=wk?`Your weekly verse · Day ${Math.min(wkDay(),7)} of 7 · on your widget`:(S.widgetList||S.my.length?'From your verses':"Today's verse")+' · on your widget';
+const wk=!!S.weekly;let label=wk?'Your weekly verse':(S.widgetList||S.my.length?'From your verses':"Today's verse")+(wk?'':' · on your widget');
 let b=`<h1 class=big>${g}${S.name?', '+esc(S.name):''}</h1>`;
 if(S.newWeek&&wk)b+=`<div class=banner>A new weekly verse has started: <b>${esc(S.weekly.ref)}</b>.<br><button class="btn ghost" style="padding:0;min-height:36px" data-a=keepprev>Keep last week's verse instead</button> <button class="btn ghost" style="padding:0;min-height:36px" data-a=dismissnew>OK</button></div>`;
-b+=vcard(r,{label,origin:'today',lg:1});
-if(wk)b+=weekBox(p&&p.wo);
+b+=vcard(r,{label,origin:'today',lg:1,wo:p&&p.wo});
 if(S.setup.done&&S.day0!=null&&dayNum()-S.day0>=2&&!S.lovePrompt&&!S.my.some(m=>m.via==='love'))b+=`<div class=card style="margin-top:12px"><b>Is there a verse that carried you through something?</b><p class=small style="margin:6px 0 8px">Add it to your verses, and it will come round on your widget too.</p><button class="btn pri" data-a=go data-s=love data-l="Love prompt add">Add a verse</button><button class="btn ghost" data-a=loveno data-l="Love prompt not now">Not now</button></div>`;
-b+=`<div class=ways data-v="${ROWS}"${ROWS==='c'&&flags.ways?' data-open':''}>`;b+=isAndroid()?'':carrying(r)?carryLine(r).replace('carryline','carryline out'):`<button class=rowlink data-a=carry data-r="${esc(r)}" data-l="Keep it on your lock screen today (Today row)"><span class=ri aria-hidden=true>${I.phone}</span><span class=rt>Keep it on your lock screen today<span class=d>Until ${esc(fmtClock(carryEnd()))}, glance at it all day</span></span><span class=chev>${I.chev}</span></button>`;
+b+='<div class=ways>';b+=isAndroid()?'':carrying(r)?carryLine(r).replace('carryline','carryline out'):`<button class=rowlink data-a=carry data-r="${esc(r)}" data-l="Keep it on your lock screen today (Today row)"><span class=ri aria-hidden=true>${I.phone}</span><span class=rt>Keep it on your lock screen<span class=d>Until ${esc(fmtClock(carryEnd()))}, glance at it all day</span></span><span class=chev>${I.chev}</span></button>`;
 b+=notesRow(r);
 if(!wk)b+=`<button class=rowlink data-a=wk data-r="${esc(r)}" data-l="Stay with this verse for a week"><span class=ri aria-hidden=true>${I.week}</span><span class=rt>Stay with this ${isPassage(r)?'passage':'verse'} for a week<span class=d>${isPassage(r)?'Passages work well as a weekly verse':'A short activity each day for 7 days'}</span></span><span class=chev>${I.chev}</span></button>`;
 if(!S.setup.reminders.length||S.setup.notif==='denied')b+=`<button class=rowlink data-a=go data-s=set-reminders data-l="Reminder nudge"><span class=ri aria-hidden=true>${I.bell}</span><span class=rt>Get a gentle reminder<span class=d>${S.setup.notif==='denied'?'Notifications are off':'A verse at the times you choose'}</span></span><span class=chev>${I.chev}</span></button>`;
 b+=`<button class=rowlink data-a=go data-s=needs data-l="What do you need today?"><span class=ri aria-hidden=true>${I.heart}</span><span class=rt>What do you need today?<span class=d>Peace, strength, hope, rest…</span></span><span class=chev>${I.chev}</span></button>`;
-b+=ROWS==='c'?`</div><button class=moreways data-a=moreways aria-expanded=${!!flags.ways} data-l="More for today">${flags.ways?'Show less':'More for today'}</button>`:'</div>';
+b+='</div>';
 return {tabs:1,full:0,t:'Today',hideTop:1,body:b}};
 function pastRefs(){const out=[];(S.pastWeeks||[]).slice().reverse().forEach(w=>{if(!out.includes(w.ref))out.push(w.ref)});return out}
 function seqRefs(q){if(!q)return [];const [k,v]=q.split(':');const mine=S.my.slice().reverse().map(m=>m.ref);
@@ -681,9 +694,8 @@ return []}
 function seqName(q){const [k,v]=(q||'').split(':');if(k==='need'){const n=needById(v);return n?n.name:''}if(k==='feel')return v;if(!v||v==='all')return 'My verses';if(v==='known')return 'Known by heart';if(v==='past')return 'Past weekly verses';const l=S.lists.find(x=>x.id===v);return l?l.name:'My verses'}
 function verseMeta(r){const a=[];const w=weekInfo(r);if(w)a.push(w);if(S.known.includes(r))a.push('Known by heart');const n=notesFor(r).length;if(n)a.push(n+' note'+(n>1?'s':''));return a.join(' · ')}
 SCR.verse=p=>{const refs=p.order||seqRefs(p.seq);const i=refs.indexOf(p.r);const many=refs.length>1&&i>=0;
-let b=vcard(p.r,{origin:p.o||'verse',lg:1,meta:verseMeta(p.r),label:isWk(p.r)?'Your weekly verse · Day '+Math.min(wkDay(),7)+' of 7':''});
-if(isWk(p.r))b+=weekBox(p.wo);
-else if(isPassage(p.r))b+=`<button class=rowlink data-a=wk data-r="${esc(p.r)}" data-l="Stay with this passage for a week"><span>Stay with this passage for a week<span class=d>Passages work well as a weekly verse</span></span><span class=chev>${I.chev}</span></button>`;
+let b=vcard(p.r,{origin:p.o||'verse',lg:1,meta:verseMeta(p.r),label:isWk(p.r)?'Your weekly verse':'',wo:p.wo});
+if(!isWk(p.r)&&isPassage(p.r))b+=`<button class=rowlink data-a=wk data-r="${esc(p.r)}" data-l="Stay with this passage for a week"><span>Stay with this passage for a week<span class=d>Passages work well as a weekly verse</span></span><span class=chev>${I.chev}</span></button>`;
 b+=notesBlock(p.r);
 const foot=many?`<div class=pager><button class="btn" data-a=vstep data-d=-1 ${i===0?'disabled':''} aria-label="Previous verse" data-l="Previous verse">${I.prev}</button><span class=small>${i+1} of ${refs.length}</span><button class="btn ${i===refs.length-1?'pri':''}" data-a=vstep data-d=1 data-l="Next verse">${i===refs.length-1?'Done':I.next}</button></div>`:'';
 return {t:p.r,tabs:many?0:1,body:b,foot,after:many?()=>bindHSwipe($('.scr .card'),()=>A.vstep({dataset:{d:'1'}}),()=>{if(i>0)A.vstep({dataset:{d:'-1'}})}):null}};
@@ -1102,7 +1114,7 @@ vhide:()=>{const p=cur();p.hide=!p.hide;p.rev=[];log('hide',{on:p.hide});R()},
 vreveal:e=>{const p=cur();p.rev=(p.rev||[]).concat(+e.dataset.i);R()},
 vfilter:e=>{const p=cur();p.f=e.dataset.v;R()},
 vgo:e=>{const q=e.dataset.q;let refs=seqRefs(q).slice();if(e.dataset.sh){for(let i=refs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[refs[i],refs[j]]=[refs[j],refs[i]]}}if(!refs.length)return;log('go-through',{shuffle:!!e.dataset.sh,n:refs.length});go('verse',{r:refs[0],seq:q,order:e.dataset.sh?refs:undefined})},
-more:e=>{const r=e.dataset.r;sheet(`<h3>${esc(r)}</h3><button class=btn data-a=hf data-r="${esc(r)}" data-l="Hands-free meditation" style="flex-direction:column;gap:0">Hands-free meditation<span class=small style="font-weight:400">Audio only, about 4 min. For a drive or a walk.</span></button><button class=btn data-a=addnote data-r="${esc(r)}">Add a note</button>${S.lists.length?`<button class=btn data-a=tolist data-r="${esc(r)}">Add to a list</button>`:''}${isWk(r)?'':`<button class=btn data-a=wk data-r="${esc(r)}">Make it my weekly verse</button>`}${!S.weekly&&widgetRef(0)!==r?`<button class=btn data-a=pintoday data-r="${esc(r)}">Make it today’s verse</button>`:''}${carryMenu(r)}<button class=btn data-a=copy data-r="${esc(r)}">Copy text</button>${isPassage(r)?`<button class=btn data-a=wvpick data-r="${esc(r)}">Choose the verse for your widget</button>`:''}${isSaved(r)?`<button class=btn data-a=unsave data-r="${esc(r)}">Remove from My verses</button>`:''}<button class="btn ghost" data-a=closeov>Cancel</button>`)},
+more:e=>{const r=e.dataset.r;sheet(`<h3>${esc(r)}</h3><button class=btn data-a=hf data-r="${esc(r)}" data-l="Hands-free meditation" style="flex-direction:column;gap:0">Hands-free meditation<span class=small style="font-weight:400">Audio only, about 4 min. For a drive or a walk.</span></button><button class=btn data-a=go data-s=reader data-r="${esc(r)}" data-l="Read in context (More)">Read in context</button><button class=btn data-a=addnote data-r="${esc(r)}">Add a note</button>${S.lists.length?`<button class=btn data-a=tolist data-r="${esc(r)}">Add to a list</button>`:''}${isWk(r)?'':`<button class=btn data-a=wk data-r="${esc(r)}">Make it my weekly verse</button>`}${!S.weekly&&widgetRef(0)!==r?`<button class=btn data-a=pintoday data-r="${esc(r)}">Make it today’s verse</button>`:''}${carryMenu(r)}<button class=btn data-a=copy data-r="${esc(r)}">Copy text</button>${isPassage(r)?`<button class=btn data-a=wvpick data-r="${esc(r)}">Choose the verse for your widget</button>`:''}${isSaved(r)?`<button class=btn data-a=unsave data-r="${esc(r)}">Remove from My verses</button>`:''}<button class="btn ghost" data-a=closeov>Cancel</button>`)},
 copy:e=>{const r=e.dataset.r;closeOv();const txt=`${T(r)} (${r}, BSB)`;(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Copied'),()=>toast('Copy isn’t available here'))},
 bsb:()=>sheet(`<h3>Berean Standard Bible (BSB)</h3><p>A modern, accurate and readable translation. It has been dedicated to the public domain, so it's free for everyone to use and share.</p><p class=small>Remain in Me also offers the King James Version and the World English Bible.</p><button class="btn pri" data-a=closeov>OK</button>`),
 save:e=>{const r=e.dataset.r;if(isSaved(r)){const i=S.my.findIndex(m=>m.ref===r);const it=S.my.splice(i,1)[0];R();toast('Removed from My verses',()=>{S.my.splice(i,0,it)});return}addVerse(r,'save');log('save');if(S.lists.length){sheet(`<h3>Saved to My verses</h3><p>Also add it to a list?</p><div class=pills>${S.lists.map(l=>`<button class="pill${l.refs.includes(r)?' on':''}" data-a=listtoggle data-i=${l.id} data-r="${esc(r)}">${esc(l.name)}</button>`).join('')}</div><button class="btn pri" data-a=closeov>Done</button>`);R();return}R()},
@@ -1143,7 +1155,6 @@ mprev:()=>{bT.forEach(clearTimeout);medAudioStop();if(M.step>0)M.step--;log('med
 msteps:()=>sheet(`<h3>Meditate</h3><p class=small>Tap a step to go to it.</p><div class=list>${MSTEPS.map((n,i)=>`<button class=li data-a=mjumpstep data-i=${i} ${i===M.step?'aria-current=step':''}><span class=ref>${i<M.step?'✓ ':i===M.step?'● ':''}${i+1}. ${esc(n)}</span>${i===M.step?'<span class=small style="margin-left:8px">You are here</span>':''}</button>`).join('')}</div>`,false,`<button class="btn pri" data-a=closeov>Close</button>`),
 mjumpstep:e=>{closeOv();bT.forEach(clearTimeout);M.step=+e.dataset.i;log('med-jump',{step:M.step});R()},
 mw:()=>{},
-moreways:()=>{flags.ways=!flags.ways;log('more-today',{o:flags.ways});flags.keepScroll=1;R()},
 mclear:()=>{M.sel=[];const b=$('#mwords');if(b)b.querySelectorAll('.w.sel').forEach(el=>el.classList.remove('sel'));const i=$('#mselinfo');if(i)i.hidden=true;log('highlight',{n:0})},
 repmode:e=>{M.repWhole=e.dataset.v==='1';log('repeat-mode',{whole:M.repWhole});R()},
 repplay:()=>repPlay(),
