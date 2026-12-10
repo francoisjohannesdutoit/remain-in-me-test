@@ -220,7 +220,9 @@ label.f{display:block;font-weight:600;margin:12px 0 6px}
 .carryline.out{margin:12px 2px 4px}
 .carryline button,.di .x{background:none;border:0;padding:0 4px;min-height:32px;font:inherit;font-weight:600;text-decoration:underline;color:inherit;cursor:pointer}
 .lock.hasdi{padding-top:64px}
-.lockfoot{margin-top:14px;border:0;background:none;color:#fff;opacity:.85;font-size:14px;cursor:pointer;padding:10px}
+.lockfoot{margin-top:10px;border:0;border-radius:14px;background:#fff;color:#111;font-size:17px;font-weight:700;cursor:pointer;padding:10px 16px;width:100%;min-height:50px;flex:none}
+.locknote{font-size:14px;line-height:1.4;margin:12px 0 0;color:#fff;text-align:center}
+.pill:disabled{opacity:.45;cursor:default}
 .lmenu{width:100%;background:rgba(255,255,255,.95);color:#111;border-radius:14px;overflow:hidden;margin-top:8px}
 .lmenu button{display:block;width:100%;text-align:left;padding:14px 16px;border:0;border-bottom:1px solid #ddd;background:none;font-weight:600;cursor:pointer;color:#111}
 .lmenu button:last-child{border-bottom:0}
@@ -337,8 +339,15 @@ share:{t:'Why share a verse?',s:'Sharing a verse lets God’s Word encourage som
 const whyLink=k=>`<button class=whyl data-a=why data-k=${k} data-l="${WHYS[k].t}">${WHYS[k].t}</button>`;
 const whyVerse=k=>{const w=WHYS[k];return w.r?`<p class=versetop>${esc(w.v)}<br><b style="font-family:-apple-system,system-ui,sans-serif;font-size:13px">${esc(w.r)}</b></p>`:''};
 const TIMES=[['07:30','Morning'],['12:30','Midday'],['20:30','Evening']];
-function remEditor(){const sel=S.setup.reminders;return `<div class=sec>Your reminders (up to 3)</div>${sel.length?`<div class=list>${sel.map((t,i)=>`<div class=remrow><input type=time class=remt data-idx=${i} value="${t}" aria-label="Reminder ${i+1} time"><button class=pill data-a=rdel data-v=${t} aria-label="Remove ${fmtTime(t)} reminder">Remove</button></div>`).join('')}</div>`:'<p class=small style="margin:4px 0">None yet.</p>'}
-${sel.length<3?`<button class=btn data-a=radd2 data-l="Add a reminder">${I.plus} Add a reminder</button>${TIMES.some(([t])=>!sel.includes(t))?`<p class=small style="margin:10px 0 0">Or tap a suggestion:</p><div class=pills>${TIMES.filter(([t])=>!sel.includes(t)).map(([t,n])=>`<button class=pill data-a=rtime data-v=${t}>+ ${n} · ${fmtTime(t)}</button>`).join('')}</div>`:''}`:'<p class=small>That’s the most: 3 a day keeps them special. Tap a time to change it.</p>'}`}
+function remPill([t,n]){const a=S.setup.reminders,on=a.includes(t);return {on,off:!on&&a.length>=3,txt:(on?'✓ ':'+ ')+n+' · '+fmtTime(t)}}
+function remEditor(){const sel=S.setup.reminders;sel.sort();return `<div class=pills>${TIMES.map(x=>{const q=remPill(x);return `<button class="pill${q.on?' on':''}" data-a=rtime data-v=${x[0]} aria-pressed=${q.on}${q.off?' disabled':''}>${q.txt}</button>`}).join('')}</div>
+<div class=sec>Your reminders (up to 3)</div>${sel.length?`<div class=list>${sel.map((t,i)=>`<div class=remrow><input type=time class=remt data-idx=${i} value="${t}" aria-label="Reminder ${i+1} time"><button class=pill data-a=rdel data-v=${t} aria-label="Remove ${fmtTime(t)} reminder">Remove</button></div>`).join('')}</div>`:'<p class=small style="margin:4px 0 10px">None yet.</p>'}
+${sel.length<3?`<button class=btn data-a=radd2 data-l="Add your own time">${I.plus} Add ${sel.length?'another':'your own'} time</button>`:'<p class=small>That’s the most: 3 a day keeps them special. Tap a time to change it.</p>'}`}
+// a time changed: update what's on screen in place, so the phone's time picker stays open
+function remChange(t){const a=S.setup.reminders,i=+t.dataset.idx,v=t.value;if(!v||v===a[i])return;if(a.some((x,j)=>j!==i&&x===v)){toast('You already have that time');return}a[i]=v;const rm=t.parentNode.querySelector('[data-a=rdel]');if(rm){rm.dataset.v=v;rm.setAttribute('aria-label','Remove '+fmtTime(v)+' reminder')}document.querySelectorAll('[data-a=rtime]').forEach(b=>{const x=TIMES.find(y=>y[0]===b.dataset.v);if(!x)return;const q=remPill(x);b.classList.toggle('on',q.on);b.setAttribute('aria-pressed',q.on);b.disabled=q.off;b.textContent=q.txt});const e=H&&H.events[H.events.length-1];if(e&&e.k==='rem-time'&&e.i===i)e.v=v;else log('rem-time',{i,v});persistLocal()}
+function remBlur(t){const v=S.setup.reminders[+t.dataset.idx];if(v&&t.value!==v)t.value=v}
+function RK(){const s=pkScroller(),y=s?s.scrollTop:0;R();const s2=pkScroller();if(s2)s2.scrollTop=y}
+let remAt=0;
 
 const I={
 back:'<svg class=ico viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
@@ -558,8 +567,9 @@ SCR['fr-widget']=p=>{const os=p.os||(/Android/i.test(navigator.userAgent)?'andro
 <div class=pills style="margin-bottom:0"><button class="pill${and?'':' on'}" data-a=wos data-v=iphone aria-pressed="${!and}">iPhone</button><button class="pill${and?' on':''}" data-a=wos data-v=android aria-pressed="${and}">Android</button></div>
 <div class=pills><button class="pill${home?'':' on'}" data-a=wtab data-v=lock>Lock screen</button><button class="pill${home?' on':''}" data-a=wtab data-v=home>Home screen</button></div>
 <div class=mock${home?' style="max-width:300px"':''}><div class=small style="margin-bottom:8px">${home?'Home screen · large widget':'9:41'}</div><div class=mw><b>${esc(r)}</b><br>${esc(home?clip(widgetText(r,true),450):clip(widgetText(r),70))}</div></div>
+<p class=banner><b>Test version:</b> there’s no widget to add to your phone yet, so just read this and tap Done. In the app, a short video shows each step.</p>
 ${and&&!home?'<p class=banner>Most Android phones don’t have lock screen widgets. Add the home screen widget, and your reminders will show the verse on your lock screen.</p>':`<ol class=steps>${and?'<li>Touch and hold an empty spot on your home screen.</li><li>Tap <b>Widgets</b>.</li><li>Find <b>Remain in Me</b>, touch and hold it, then drag it onto your screen.</li>':home?'<li>Touch and hold an empty spot on your home screen.</li><li>Tap <b>Edit</b>, then <b>Add Widget</b>.</li><li>Search for <b>Remain in Me</b> and pick a size.</li>':'<li>Touch and hold your lock screen.</li><li>Tap <b>Customize</b>, then <b>Lock Screen</b>.</li><li>Tap the space under the time and choose <b>Remain in Me</b>.</li>'}</ol>`}
-<p class=small>In the app, a short video plays here for each step.</p>
+
 <div class=grow></div>
 ${p.c==='app'?'<button class="btn pri" data-a=back>Done</button>':'<button class="btn pri huge" data-a=frdone data-l="Done">Done</button><button class="btn ghost" data-a=frdone data-l="Later">Later</button>'}</div>`}};
 
@@ -835,7 +845,7 @@ return {full:1,body:`<div class="lock${c?' hasdi':''}">${di}<div class=date>${es
 <button class=lw data-a=lockwidget data-l="Lock screen widget"><div class=t>${esc(clip(widgetText(r),90))}</div><div class=r>${esc(r)}</div></button>
 ${c?laHTML(c.r,c.until)+(S.pendingNotif?'':`<p class=lahint>Tap the black island at the top to open it, like a long press on iPhone.</p>`):''}
 ${S.pendingNotif?`<button class=notif data-a=notif data-lp=1 data-l="Reminder notification"><span class=ai>R</span><span style="flex:1"><span class=h><span>REMAIN IN ME</span><span>now</span></span><span class=b><b>${esc(r)}</b><br>${esc(clip(widgetText(r),110))}</span></span></button><p class=small style="color:#fff;opacity:.8;margin:6px 0 0">Tap the reminder, or press and hold it</p><div id=lmenu></div>`:c?'':'<div style="margin-top:auto"></div>'}
-<button class=lockfoot data-a=unlock data-l="Open app">Tap here to open the app</button></div>`}};
+<p class=locknote><b>Test version:</b> this is a picture of your lock screen. Your real one won’t change.</p><button class=lockfoot data-a=unlock data-l="Open app">${nav.length>1&&!S.pendingNotif?'Back to the app':'Open the app'}</button></div>`}};
 SCR.rverse=p=>({full:1,body:`<div class=top style="border:0"><button class=ib data-a=rclose aria-label=Close>${I.close}</button><span class=tt>Remain in Me</span><span></span></div><div class=fr style="padding-top:8px"><div class=grow></div><p class="verse lg">${esc(T(p.r))}</p><div class=refline><span class=ref>${esc(p.r)}</span>${vicons(p.r,false)}</div><div class=grow></div>
 <button class="btn pri huge" data-a=med data-r="${esc(p.r)}" data-o="${esc(p.o||'reminder')}" data-l="Meditate on this">Meditate on this <span class=sub>1–3 min</span></button>
 <button class="btn ghost" data-a=rclose>Open Today</button></div>`});
@@ -879,7 +889,7 @@ function afterAdd(){const l=addList();lastAddName=l?l.name:null;if(l){navChange(
 function startWeek(r,level){const prev=S.weekly;const pushed=!!(prev&&prev.ref!==r&&dayNum()>prev.start);if(pushed)pastWeek();S.weekly={ref:r,start:dayNum(),level,done:{},setAt:Date.now()};S.weeklyLevel=level;S.newWeek=false;S.pin=null;log('weekly-set',{level});root('today');toast('This is now your weekly verse',()=>{S.weekly=prev;if(pushed)S.pastWeeks.pop();R()})}
 function saveMedNote(){let any=false;const t=(M.note||'').trim();if(t&&!M.noted){const n={id:Date.now()+'',ref:M.ref,text:t,at:Date.now(),q:REFLECT[0]};S.notes.push(n);M.noted=true;M.savedNote=n;log('note',{via:'meditate'});any=true}
 const pr=(M.prayer||'').trim();if(pr&&!M.prayed){const n={id:Date.now()+1+'',ref:M.ref,text:pr,at:Date.now()+1,kind:'prayer'};S.notes.push(n);M.prayed=true;M.savedPrayer=n;log('note',{via:'meditate-prayer'});any=true}return any}
-function doCarry(r){const was=carryOn();S.carry={r,d:dayNum(),until:carryEnd()};log('carry',{r});R();toast((was&&was.r!==r?'Now carrying '+r+' instead, until ':'On your lock screen until ')+fmtClock(S.carry.until),()=>{flags.diOpen=false;go('lock')},'See it')}
+function doCarry(r){S.carry={r,d:dayNum(),until:carryEnd()};log('carry',{r});flags.diOpen=false;go('lock')}
 function openMed(r,origin){M={ref:r,origin,step:0,sel:[],note:'',rc:0,t0:Date.now()};log('med-start',{origin});go('med')}
 function markStep(kind,r){if(!S.weekly)return;if(r&&r!==S.weekly.ref)return;const d=actDay||Math.min(wkDay(),7);const s=STEPS[S.weekly.level][d-1];if(!kind||s[0]===kind||(kind==='mem'&&s[0]==='say'))S.weekly.done[d]=true}
 function noteEdit(n,from){flags.ne={id:n.id,from};const pr=n.kind==='prayer';const onVerse=cur().n==='verse'&&cur().r===n.ref;
@@ -971,7 +981,7 @@ if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{if(cur().n==
 const A={
 go:e=>{const d=e.dataset;const p={};if(d.r)p.r=d.r;if(d.q)p.seq=d.q;if(d.m)p.m=d.m;if(d.c)p.c=d.c;if(d.i)p.i=d.i;if(d.f)p.f=d.f;if(d.pr)p.pr=d.pr;if(d.s==='fr-verse'||d.s==='fr-yours'||d.s==='fr-reminders'||d.s==='fr-widget'){if(cur().n.startsWith('fr-')||cur().n==='med-done')return rep(d.s,p)}go(d.s,p)},
 back:()=>back(),root:e=>root(e.dataset.s),tab:e=>root(e.dataset.s),closeov:()=>closeOv(),
-carry:e=>{const r=e.dataset.r;closeOv();if(S.carrySeen){doCarry(r);return}const until=carryEnd();sheet(`<h3>Carry it with you today</h3><div class=lamock>${laHTML(r,until,1)}</div><p>Your verse stays on your lock screen, and at the top of your screen, until <b>${esc(fmtClock(until))}</b>. Glance at it whenever you pick up your phone.</p><p class=small>To remove it sooner, swipe it away on your lock screen, or tap Remove in the app. Tomorrow you can carry it again.</p><button class="btn pri" data-a=carrygo data-r="${esc(r)}" data-l="Carry it (first time)">Carry it with me today</button><button class="btn ghost" data-a=closeov>Not now</button>`)},
+carry:e=>{const r=e.dataset.r;closeOv();if(S.carrySeen){doCarry(r);return}const until=carryEnd();sheet(`<h3>Carry it with you today</h3><div class=lamock>${laHTML(r,until,1)}</div><p>Your verse stays on your lock screen, and at the top of your screen, until <b>${esc(fmtClock(until))}</b>. Glance at it whenever you pick up your phone.</p><p class=small>To remove it sooner, swipe it away on your lock screen, or tap Remove in the app. Tomorrow you can carry it again.</p><p class=banner style="margin:0 0 10px"><b>Test version:</b> you’ll see a picture of your lock screen. Your real one won’t change.</p><button class="btn pri" data-a=carrygo data-r="${esc(r)}" data-l="Carry it (first time)">Carry it with me today</button><button class="btn ghost" data-a=closeov>Not now</button>`)},
 carrygo:e=>{S.carrySeen=true;closeOv();doCarry(e.dataset.r)},
 carrystop:e=>{const prev=S.carry;S.carry=null;closeOv();log('carry-stop');R();toast('Removed from your lock screen',()=>{S.carry=prev})},
 carrysee:()=>{closeOv();flags.diOpen=false;go('lock')},
@@ -1092,11 +1102,11 @@ listwidget:e=>{S.widgetList=S.widgetList===e.dataset.i?null:e.dataset.i;S.pin=nu
 listdel:e=>{const i=S.lists.findIndex(x=>x.id===e.dataset.i);const l=S.lists.splice(i,1)[0];if(S.widgetList===l.id)S.widgetList=null;back();toast('List deleted',()=>{S.lists.splice(i,0,l)})},
 wlist:e=>{S.widgetList=e.dataset.i||null;S.pin=null;log('source',{v:S.widgetList||'my'});R();toast('Today’s verse now comes from '+srcName())},
 bible:e=>{S.setup.bible=e.dataset.v;if(cur().n==='fr-bible')back();else R()},
-rtime:e=>{const v=e.dataset.v,a=S.setup.reminders;const i=a.indexOf(v);if(i>=0)a.splice(i,1);else if(a.length<3){a.push(v);a.sort()}else toast('Up to 3 a day');R()},
+rtime:e=>{if(Date.now()-remAt<500)return;remAt=Date.now();const v=e.dataset.v,a=S.setup.reminders;if(a.includes(v))return A.rdel(e);if(a.length<3)a.push(v);else toast('Up to 3 a day');RK()},
 rcustom:()=>{const v=$('#ctime').value;const a=S.setup.reminders;if(!v)return;if(a.includes(v))return;if(a.length>=3){toast('Up to 3 a day');return}a.push(v);a.sort();R()},
 radd:e=>{A.rtime(e)},
-radd2:()=>{const a=S.setup.reminders;if(a.length>=3)return;const opts=['08:00','12:00','18:00','21:00','07:00','13:00'];const v=opts.find(t=>!a.includes(t));a.push(v);a.sort();R();const i=a.indexOf(v);const el=document.querySelector(`.remt[data-idx="${i}"]`);if(el){el.focus();try{el.showPicker&&el.showPicker()}catch(x){}}},
-rdel:e=>{const v=e.dataset.v,a=S.setup.reminders;const i=a.indexOf(v);a.splice(i,1);R();toast('Reminder removed',()=>{a.splice(i,0,v)})},
+radd2:()=>{const a=S.setup.reminders;if(a.length>=3||Date.now()-remAt<500)return;remAt=Date.now();const mins=t=>+t.slice(0,2)*60+ +t.slice(3);const opts=['09:00','12:00','18:00','15:00','20:00','07:00'];const v=opts.find(t=>a.every(x=>Math.abs(mins(x)-mins(t))>=120))||opts.find(t=>!a.includes(t));a.push(v);RK();const i=a.indexOf(v);const el=document.querySelector(`.remt[data-idx="${i}"]`);if(el){el.focus();try{el.showPicker&&el.showPicker()}catch(x){}}},
+rdel:e=>{const v=e.dataset.v,a=S.setup.reminders;const i=a.indexOf(v);if(i<0)return;a.splice(i,1);RK();toast('Reminder removed',()=>{a.splice(i,0,v)})},
 remindme:()=>dialog('“Remain in Me” Would Like to Send You Notifications','Notifications may include alerts, sounds and icon badges. These can be configured in Settings.',[['Don’t Allow','perm','denied'],['Allow','perm','allowed']]),
 perm:e=>{S.setup.notif=e.dataset.x;log('notif',{v:e.dataset.x});closeOv();if(cur().n==='fr-reminders')rep('fr-widget');else R()},
 notifon:()=>A.remindme(),
@@ -1110,7 +1120,7 @@ notif:()=>{if(lpFired){lpFired=false;return}const r=widgetRef(0);S.pendingNotif=
 lmed:()=>{const r=widgetRef(0);S.pendingNotif=false;log('notif-menu',{v:'meditate'});nav=[{n:'today'}];openMed(r,'reminder')},
 lsave:()=>{const r=widgetRef(0);addVerse(r,'notif');S.pendingNotif=false;log('notif-menu',{v:'save'});R();toast('Saved to My verses')},
 lcancel:()=>{const m=$('#lmenu');if(m)m.innerHTML=''},
-unlock:()=>{S.pendingNotif=false;root('today')},
+unlock:()=>{const n=S.pendingNotif;S.pendingNotif=false;if(!n&&nav.length>1)back();else root('today')},
 rclose:()=>root('today'),
 buy:e=>{const v=e.dataset.v;const tip=!!e.dataset.t;const plan=/month|year|Lifetime/.test(v);log('buy',{v,tip});if(plan){S.supporter=true;R()}dialog(tip?'Thank you!':'Test version','No money is taken here. In the app, Apple’s payment sheet opens for '+v+'.'+(tip?' Tips don’t add extras.':plan?' For this test you’re now a Supporter, so you can try the Supporter features.':''),[['OK','closeov']])},
 supsee:()=>{closeOv();go('support',{f:'perks'})},
@@ -1135,7 +1145,8 @@ phone.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-lp]');
 phone.addEventListener('contextmenu',e=>{if(e.target.closest('[data-lp]'))e.preventDefault()});
 phone.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el){if(!e.target.closest('button,a,input,textarea,select,label'))log('dead',{el:e.target.tagName.toLowerCase(),txt:(e.target.textContent||'').trim().replace(/\s+/g,' ').slice(0,24)});return}
 if(el.disabled)return;const a=el.dataset.a;log('tap',{a,l:(el.dataset.l||el.textContent||'').trim().replace(/\s+/g,' ').slice(0,40)});const f=A[a];if(f){try{f(el)}catch(x){console.error(x)}}});
-phone.addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classList.contains('remt')){const a=S.setup.reminders;const i=+t.dataset.idx;if(!t.value)return;if(a.includes(t.value)&&a[i]!==t.value){toast('You already have that time');R();return}a[i]=t.value;a.sort();log('rem-time');R()}});
+phone.addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classList.contains('remt'))remChange(t)});
+phone.addEventListener('focusout',e=>{if(e.target.classList&&e.target.classList.contains('remt'))remBlur(e.target)});
 phone.addEventListener('input',e=>{if(e.target.id==='mnote'&&M)M.note=e.target.value;if(e.target.id==='mprayer'&&M)M.prayer=e.target.value;if(e.target.id==='tin')typePreview(e.target.value);if(e.target.id==='lq')lovePreview(e.target.value);if(e.target.id==='nsearch')$('#nlist').innerHTML=notesList(e.target.value);if(e.target.id==='dnote'&&DP)DP.drafts[DP.i]=e.target.value});
 let tpT=0;
 function typePreview(v){clearTimeout(tpT);tpT=setTimeout(()=>{const box=$('#tprev'),btn=$('#tadd');if(!box)return;if(!BIBLE){box.innerHTML='<p class=small>Loading the Bible…</p>';loadBible().then(()=>typePreview($('#tin')?$('#tin').value:''),()=>{box.innerHTML='<p class=small>Couldn’t load the Bible. Check your connection.</p>'});return}
